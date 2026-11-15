@@ -14,6 +14,15 @@ X = pdot, edot, Omega_phi, Omega_r, and S_X is either the leading 1PA shape ("le
                                                                 track, v0 = p0^-1/2 of the template itself, so
                                                                 they cannot act as a constant rescaling (mass ratio)
     REL5_1S2 (5) 0pa  : c_X (v - v0) + K (v^4 - v0^4)            the same with the K term shifted too
+    REL5_3   (5) 0pa  : pdot c_p v + K v^4, edot c_e v + K v^4,     shared c_Om (the fits give c_Omphi ~ c_Omr) and a
+                        Omega_phi, Omega_r c_Om v + k3 v^3 + K v^4   shared relative-v^3 frequency term k3 (Kerr spin
+                                                                enters the 0PA Omegas at relative v^3, with weights
+                                                                -1 and +3 and in the fluxes, so k3 is not a)
+    REL6     (6) 0pa  : REL5_1 + k3 v^3 in Omega_phi and Omega_r    k3 with the four c_X kept
+    REL5_2v  (5) 0pa  : as REL5_3 with k3 v^3 in Omega_phi only
+    REL5_4_new (5) 0pa: pdot c_p v + K_F v^4, edot c_e v + K_F v^4,   REL8_1 at a = +0.9 gave k_p ~ 80 against
+                        Omega_phi, Omega_r c_Om v + K_Om v^4        k_Omega ~ 40-50 and c_Omphi ~ c_Omr: one v^4
+                                                                coefficient for the fluxes, one for the frequencies
     SVDf{f}_{K}  lead : sum_j C_j b_jX(v)                       option 3: basis from SK 1PA cubics whose four PN-order
                                                                 terms are each scaled by an independent U(1-f, 1+f);
                                                                 f = 0 is the check_models SVD basis
@@ -118,6 +127,11 @@ def unit(k, g):
     return lambda v, *v0: np.array([g(v, *v0) if c == k else 0 * v for c in range(4)])
 
 
+def channels(ks, g):
+    """g(v) in the channels ks only."""
+    return lambda v, *v0: np.array([g(v, *v0) if c in ks else 0 * v for c in range(4)])
+
+
 def every(g):
     """g(v[, v0]) in all four channels."""
     return lambda v, *v0: np.array([g(v, *v0)] * 4)
@@ -139,6 +153,14 @@ def make_forms(bases):
         "REL5_1S": ("0pa", [unit(k, lambda v, v0: v - v0) for k in range(4)] + [every(lambda v, v0: v ** 4)], "v0"),
         "REL5_1S2": ("0pa", [unit(k, lambda v, v0: v - v0) for k in range(4)]
                      + [every(lambda v, v0: v ** 4 - v0 ** 4)], "v0"),
+        "REL5_3": ("0pa", [unit(0, lambda v: v), unit(1, lambda v: v), channels((2, 3), lambda v: v),
+                           channels((2, 3), lambda v: v ** 3), every(lambda v: v ** 4)]),
+        "REL6": ("0pa", [unit(k, lambda v: v) for k in range(4)] + [every(lambda v: v ** 4),
+                                                                   channels((2, 3), lambda v: v ** 3)]),
+        "REL5_2v": ("0pa", [unit(0, lambda v: v), unit(1, lambda v: v), channels((2, 3), lambda v: v),
+                            unit(2, lambda v: v ** 3), every(lambda v: v ** 4)]),
+        "REL5_4_new": ("0pa", [unit(0, lambda v: v), unit(1, lambda v: v), channels((2, 3), lambda v: v),
+                               channels((0, 1), lambda v: v ** 4), channels((2, 3), lambda v: v ** 4)]),
     }
     for f, beta in bases.items():
         for K in K_SVD:

@@ -13,6 +13,7 @@ Output: snr_channels_imri.json  + a printed table.
 Run:  python snr_channels_imri.py
 """
 import json, os
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src_runs", "IMRI")   # results of these runs (src holds code only)
 from datetime import datetime, timezone
 import numpy as np
 
@@ -94,7 +95,7 @@ def build_cases():
     return cases
 
 
-JSON_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "snr_channels_imri.json")
+JSON_PATH = os.path.join(DATA_DIR, "snr_channels_imri.json")
 
 
 def main():

@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Patch
 
-from common import COLOR, GRID, LABEL, SURFACE, TEXT, TEXT_2, save
+from common import COLOR, GRID, LABEL, SURFACE, PRIOR_POINTS, TEXT, TEXT_2, fit_tag, save
 from data import A_VALUES, DEV, E_VALUES, PHYS, TAGS, load_points
 
 PARAMS = PHYS + DEV
@@ -51,10 +51,11 @@ def param_axes(ax, pts, xs, name):
             if name in f["bias"]:
                 half_violin(ax, x, f["bias"][name], f["sigma"][name], COLOR[tag], side)
     ax.axhline(0, color=TEXT_2, lw=0.8, zorder=0)
-    ax.set_xticks(xs, [f"{p['e0']:.1f}" for p in pts], fontsize=7)
+    ax.set_xticks(xs, [f"{p['e0']:.1f}" + (f"\n{'P1' if fit_tag(p['idx']) == 'prior_1' else 'free'}"
+                       if fit_tag(p['idx']) else "") for p in pts], fontsize=7)
     for g, a in enumerate(A_VALUES):
         mid = xs[g * len(E_VALUES):(g + 1) * len(E_VALUES)].mean()
-        ax.text(mid, -0.13, f"a = {a:+.1f}" if a else "a = 0", transform=ax.get_xaxis_transform(),
+        ax.text(mid, -0.2 if PRIOR_POINTS else -0.13, f"a = {a:+.1f}" if a else "a = 0", transform=ax.get_xaxis_transform(),
                 ha="center", va="top", fontsize=9, color=TEXT)
     ax.set_xlim(xs[0] - 0.8, xs[-1] + 0.8)
     ax.set_xlabel("e0", color=TEXT_2, fontsize=8, labelpad=1)

@@ -6,6 +6,12 @@ the damped step solves (G + lam diag G) delta = g, with Nielsen gain-ratio updat
 With C.REGULARISE the damped matrix A = G + lam diag G is inverted explicitly and regularised,
     eps = ||A A^-1 - 1||_F,    Sigma_reg = A^-1 + eps diag(A^-1),    delta = Sigma_reg g,
 so the added diagonal baseline grows with the inversion error.
+
+Optional Gaussian prior (prior = dict(F=..., mu=...), n x n prior Fisher F and mean mu):
+    objective  Q = chi2 + (theta - mu)^T F (theta - mu)
+    G -> G + F,    g -> g - F (theta - mu)
+so the step solves (G + F + lam diag(G + F)) delta = g - F (theta - mu), and the gain ratio and rel_tol use Q.
+prior = None is the plain climb, unchanged.
 """
 import numpy as np
 
@@ -51,9 +57,26 @@ def regularised_delta(A, g):
     return sigma_reg @ g, eps
 
 
-def lm_step(P, cur, G, g, c0, lam):
+def prior_penalty(prior, vec):
+    """(theta - mu)^T F (theta - mu); 0 without a prior."""
+    if prior is None:
+        return 0.0
+    dv = np.asarray(vec, dtype=float) - prior["mu"]
+    return float(dv @ prior["F"] @ dv)
+
+
+def with_prior(prior, cur, G, g):
+    """Posterior Gauss-Newton Hessian and gradient: G + F, g - F (theta - mu)."""
+    if prior is None:
+        return G, g
+    return G + prior["F"], g - prior["F"] @ (np.asarray(cur, dtype=float) - prior["mu"])
+
+
+def lm_step(P, cur, G, g, c0, lam, objective=None):
     """One damped step: shrink lam on a gain (Nielsen), raise it on a loss; None if none helps.
+    objective (default P["chi2r"]) scores a candidate; G, g and c0 must belong to the same objective.
     Also returns the eps of the accepted (or last tried) regularised inverse."""
+    objective = P["chi2r"] if objective is None else objective
     dvec = np.abs(np.diag(G)) + 1e-30
     step_delta = regularised_delta if C.REGULARISE else plain_delta
     eps = float("nan")
@@ -69,7 +92,7 @@ def lm_step(P, cur, G, g, c0, lam):
             pred = (float(2.0 * delta @ g - delta @ G @ delta) if C.REGULARISE   # model decrease
                     else float(delta @ (g + lam * dvec * delta)))          # = same, exact solve
             cand = project_physical(P["names"], cur + delta)
-            c1 = P["chi2r"](cand)
+            c1 = objective(cand)
             gain = (c0 - c1) / pred if pred > 0 else -1.0
             if gain > 0.0:
                 lam = max(lam * max(1.0 / 3.0, 1.0 - (2.0 * gain - 1.0) ** 3), C.LAMBDA_MIN)
@@ -78,9 +101,10 @@ def lm_step(P, cur, G, g, c0, lam):
     return None, c0, lam, eps
 
 
-def lm_climb(P, theta0, tag, on_iter=None, max_iters=None, rel_tol=None):
+def lm_climb(P, theta0, tag, on_iter=None, max_iters=None, rel_tol=None, prior=None):
     """Iterate lm_step from theta0; on_iter(cur, sigma, history) is called after every iteration
     so the caller can checkpoint. max_iters, rel_tol default to C.LM_MAX_ITERS, C.REL_TOL.
+    prior: optional dict(F, mu), see the module docstring; sigma is then the posterior one (G + F).
     Returns final theta, sigma, info and the per-iteration history."""
     max_iters = C.LM_MAX_ITERS if max_iters is None else max_iters
     rel_tol = C.REL_TOL if rel_tol is None else rel_tol
@@ -88,6 +112,9 @@ def lm_climb(P, theta0, tag, on_iter=None, max_iters=None, rel_tol=None):
     cur = project_physical(P["names"], theta0)
     lam, deltas, sigma = C.LAMBDA0, None, np.full(len(P["names"]), np.nan)
     history, n_accept, stop = [], 0, "max_iters"
+
+    def objective(vec):
+        return P["chi2r"](vec) + prior_penalty(prior, vec)
 
     for it in range(max_iters):
         if it % C.RECOMPUTE_DELTAS_EVERY == 0:
@@ -97,21 +124,25 @@ def lm_climb(P, theta0, tag, on_iter=None, max_iters=None, rel_tol=None):
         h = P["make_h"](cur)
         r = P["residual"](h)
         G, g = fisher_and_gradient(P, dH, r)
+        G, g = with_prior(prior, cur, G, g)
         sigma = sigma_from_fisher(G)
-        c0 = inner(r, r)
+        c0 = inner(r, r) + prior_penalty(prior, cur)
         ovc = inner(s, h) / np.sqrt(inner(s, s) * inner(h, h))
         rec = dict(it=it, theta=[float(v) for v in cur], overlap=float(ovc), chi2=float(c0),
                    lam=float(lam))
+        if prior is not None:
+            rec["prior_term"] = prior_penalty(prior, cur)      # chi2 above is then chi2 + prior_term
         if ovc > C.OVERLAP_TARGET:
             history.append(rec)
             stop = "overlap_target"
             break
 
-        nxt, c1, lam, eps = lm_step(P, cur, G, g, c0, lam)
+        nxt, c1, lam, eps = lm_step(P, cur, G, g, c0, lam, objective)
         rel = (c0 - c1) / c0 if nxt is not None else 0.0
         rec.update(rel=float(rel), lam_after=float(lam), accepted=nxt is not None, eps=eps)
         history.append(rec)
         print(f"    LM {tag} it {it:>3} lam={lam:.1e} ov={ovc:.12f} chi2={c0:.6e} rel={rel:.1e}"
+              + (f" prior={rec['prior_term']:.3e}" if prior is not None else "")
               + (f" eps={eps:.2e}" if C.REGULARISE else ""), flush=True)
         if nxt is None:
             stop = "lambda_exhausted"

@@ -5,7 +5,7 @@ marginalised), worst 1D |b|/sigma at SNR 20 over the same five, and the bias b =
 
 Run:  python make_table.py
 """
-from common import out_file
+from common import PRIOR_NOTE, PRIOR_POINTS, out_file, fit_tag
 from data import PHYS, TAGS, load_points
 
 INTRINSIC = PHYS[:5]
@@ -16,13 +16,16 @@ def row(p, t):
     v, n = f["max1d"]
     rc = " | ".join(f"{f['rho_crit'][cl]:.3g}" for cl in sorted(f["rho_crit"]))
     b = " | ".join(f"{f['bias'][k]:+.2e}" for k in INTRINSIC)
-    return f"| idx{p['idx']} | {p['a']:+.1f} | {p['e0']:.1f} | {TAGS[t]} | {f['mismatch']:.2e} | {rc} | {v:.3g} ({n}) | {b} |"
+    tmpl = TAGS[t] + (f" [{fit_tag(p['idx'])}]" if t == "rel5" and fit_tag(p['idx']) else "")
+    return f"| idx{p['idx']} | {p['a']:+.1f} | {p['e0']:.1f} | {tmpl} | {f['mismatch']:.2e} | {rc} | {v:.3g} ({n}) | {b} |"
 
 
 def main():
     head = ["| point | a | e0 | template | 1 − O | ρ_crit 90% | ρ_crit 99% | worst 1D b/σ | "
             + " | ".join(f"b {k}" for k in INTRINSIC) + " |", "|---" * (10 + len(INTRINSIC) - 2) + "|"]
     lines = head + [row(p, t) for p in load_points() for t in TAGS]
+    if PRIOR_POINTS:
+        lines += ["", PRIOR_NOTE]
     text = "\n".join(lines) + "\n"
     out = out_file("tables", "comparison.md")
     out.write_text(text)

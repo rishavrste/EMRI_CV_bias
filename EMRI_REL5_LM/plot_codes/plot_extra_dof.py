@@ -6,7 +6,7 @@
     extra_dof/conditioning.png Jacobi-rescaled condition number of each Fisher, and the REL5_1 correlations
                                of c_p with m1, m2, p0 and of c_Omphi with c_Omr
     extra_dof/summary.png      medians over the grid of the sigma and bias ratios, per parameter and template
--> EMRI_REL5_LM/plots/
+-> EMRI_REL5_LM/plots{_case}/
 
 Run:  python plot_extra_dof.py
 """
@@ -30,10 +30,10 @@ def bias_ratio(p, t, n):
     return abs(p["fits"]["0pa"]["bias"][n]) / abs(p["fits"][t]["bias"][n])
 
 
-def log_panel(ax, fig, g, title, label):
+def log_panel(ax, fig, g, title, label, marked=None):
     lim = max(np.abs(np.log10(g)).max(), 0.5)
     heat(ax, fig, np.log10(g), np.vectorize(lambda v: f"{v:.2g}")(g), DIV, TwoSlopeNorm(0.0, -lim, lim),
-         title, label, fontsize=7)
+         title, label, fontsize=7, marked=marked)
 
 
 def sigma_bias_figure(pts):
@@ -43,7 +43,7 @@ def sigma_bias_figure(pts):
     for row, n in zip(axes, INTRINSIC):
         for ax, (t, fn, what) in zip(row, cols):
             log_panel(ax, fig, grid(pts, lambda p: fn(p, t, n)),
-                      f"{LABEL[n]}: {what}, {TAGS[t]} (+{NDEV[t]})", "log10 ratio")
+                      f"{LABEL[n]}: {what}, {TAGS[t]} (+{NDEV[t]})", "log10 ratio", None if t == "rel5" else ())
     fig.suptitle("Extra coefficients: marginal σ grows (red, left) vs |bias| falls (red, right); "
                  "ρ_crit grows with both", x=0.01, ha="left")
     return fig
@@ -66,7 +66,7 @@ def conditioning_figure(pts):
     norm = LogNorm(min(c.min() for c in conds.values()), max(c.max() for c in conds.values()))
     for ax, (t, name) in zip(axes[0], TAGS.items()):
         heat(ax, fig, conds[t], np.vectorize(lambda v: f"{v:.1e}")(conds[t]), SEQ, norm,
-             f"cond(Γ), {name} (+{NDEV[t]})", "condition number", fontsize=7)
+             f"cond(Γ), {name} (+{NDEV[t]})", "condition number", fontsize=7, marked=None if t == "rel5" else ())
     axes[0, 3].axis("off")
     for ax, (a, b) in zip(axes[1], CORR):
         g = grid(pts, lambda p: correlation(str(p["idx"]), a, b))

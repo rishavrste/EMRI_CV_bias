@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import Normalize, TwoSlopeNorm
 
-from common import DIV, LABEL, SEQ, SURFACE, TEXT, TEXT_2, ink_on, out_file, save
+from common import DIV, LABEL, PRIOR_NOTE, PRIOR_POINTS, SEQ, SURFACE, TEXT, TEXT_2, ink_on, out_file, fit_tag, save
 from data import PHYS, load_points
 
 
@@ -31,7 +31,8 @@ def matrix(pts, fn):
 
 
 def row_label(p):
-    return f"idx{p['idx']}  a={p['a']:+.1f} e0={p['e0']:.1f}"
+    tag = fit_tag(p['idx'])
+    return f"idx{p['idx']}  a={p['a']:+.1f} e0={p['e0']:.1f}" + (f"  [{tag}]" if tag else "")
 
 
 def table_figure(pts, M, cmap, norm, title, cbar):
@@ -60,10 +61,12 @@ def table_figure(pts, M, cmap, norm, title, cbar):
 def markdown(pts, M, title, count_label, count_fn):
     lines = [f"### {title}", "", "| point | a | e0 | " + " | ".join(PHYS) + " |",
              "|---|---|---|" + "---|" * len(PHYS)]
-    lines += [f"| idx{p['idx']} | {p['a']:+.1f} | {p['e0']:.1f} | " + " | ".join(f"{v:.3g}" for v in row) + " |"
+    lines += [f"| idx{p['idx']}{' (' + fit_tag(p['idx']) + ')' if fit_tag(p['idx']) else ''} | {p['a']:+.1f} | {p['e0']:.1f} | " + " | ".join(f"{v:.3g}" for v in row) + " |"
               for p, row in zip(pts, M)]
     lines.append("| median | | | " + " | ".join(f"{v:.3g}" for v in np.median(M, axis=0)) + " |")
     lines.append(f"| {count_label} | | | " + " | ".join(str(int(count_fn(M[:, j]))) for j in range(len(PHYS))) + " |")
+    if PRIOR_POINTS:
+        lines += ["", PRIOR_NOTE]
     return lines
 
 

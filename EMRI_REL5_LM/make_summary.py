@@ -1,4 +1,5 @@
-"""Fits, conditioning and intrinsic critical SNR of the 0PA + REL5_1 template -> results/summary.md
+"""Fits, conditioning and intrinsic critical SNR of the 0PA + REL5_1 template -> results/summary{_case}.md
+Case from REL5_CASE (config.CASE): free, prior_1 or combined; for a prior case Gamma = data Fisher + prior F.
 
     D^2 = b^T Sigma_S^-1 b, Sigma_S the intrinsic (m1, m2, a, p0, e0) block of Gamma^-1, every other fitted
     parameter (qS, phiS, Phi_phi0, Phi_r0 and the five REL5_1 coefficients) marginalised;
@@ -18,7 +19,6 @@ INTRINSIC = ["m1", "m2", "a", "p0", "e0"]
 SNR0 = 20.0
 CLS = (0.90, 0.99)
 OLD_FISHERS = C.OLD_BEST_FITS.parent / "fisher_at_best"
-NEW_FISHERS = C.OUT_ROOT / "fisher_at_best"
 PAIRS = (("c_p", "m1"), ("c_p", "m2"), ("c_p", "p0"), ("K", "m1"), ("K", "c_p"), ("c_e", "e0"),
          ("c_Omphi", "c_Omr"))
 
@@ -34,8 +34,12 @@ def comparison_fits(point):
             ("0PA+PN", load(OLD_FISHERS / "pn" / f"fisher_idx{point}.json"))]
 
 
-def new_fit(point):
-    return load(NEW_FISHERS / f"fisher_idx{point}.json")
+def fisher_path(point, case=C.CASE):
+    return C.fisher_dir(C.fisher_case(case, point)) / f"fisher_idx{point}.json"
+
+
+def new_fit(point, case=C.CASE):
+    return load(fisher_path(point, case))
 
 
 # --- Fisher algebra ---------------------------------------------------------------
@@ -114,8 +118,8 @@ def full_vectors(point, d):
 
 
 def main():
-    points = [p for p in C.POINTS if (NEW_FISHERS / f"fisher_idx{p}.json").exists()]
-    out = ["# 0PA + REL5_1 deviation, LM from the injection with phase-fitted coefficients", "",
+    points = [p for p in C.POINTS if fisher_path(p).exists()]
+    out = [f"# 0PA + REL5_1 deviation, case {C.CASE} ({C.case_note(C.CASE)})", "",
            "X += eta X_0PA (c_X v + K v^4),  v = p^-1/2,  X = pdot, edot, Omega_phi, Omega_r", "",
            "## Fits", "",
            "| point | arm | overlap | 1 - O | gain vs 0PA | gain vs PN | " + " | ".join(C.DEV_SLOTS) + " |",
@@ -134,7 +138,7 @@ def main():
         out.append(snr_row(f"idx{p} 0PA+REL5_1", new_fit(p), doubled=True))
     out += ["", "## Best-fit vectors", "", "```"] + [full_vectors(p, new_fit(p)) for p in points] + ["```"]
     text = "\n".join(out) + "\n"
-    (C.OUT_ROOT / "summary.md").write_text(text)
+    (C.OUT_ROOT / f"summary{C.case_suffix(C.CASE)}.md").write_text(text)
     print(text)
 
 

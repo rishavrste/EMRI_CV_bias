@@ -1,5 +1,9 @@
 # IMRI Cutler–Vallisneri bias studies
 
+> **Layout (2026-11-15):** this folder holds the scripts only. Their outputs moved to `../../src_runs/IMRI/`
+> (`results_*.json`, `*.txt`; the scripts write there through `DATA_DIR`), the logs to
+> `../../src_runs/logs/IMRI/` and the PBS scripts to `../../src_runs/batch/`.
+
 Same method as the EMRI folder (see `../EMRI/README.md` for the full method write-up), applied
 to IMRI systems. A 1PA signal is fitted with an imperfect 0PA template (optionally + a flux
 deviation); LM-damped Cutler–Vallisneri iteration (`CV → if it stalls, 1000-step Nelder–Mead →
@@ -18,7 +22,8 @@ channels, no noise.
 - **Start points**: `from_injection` (1PA injected params, usually stalls — 0PA dephased);
   `from_MAP` (0PA-vs-2PA recovered best fit); `from_0PA`/`from_0PAcv` (our CV 0PA best fit);
   `from_NMdev` (an NM/DE deviation best fit).
-- **Output**: `results_imri_*.json` + `imri_*.log`; run on GPU via `../batch.sh`.
+- **Output**: `../../src_runs/IMRI/results_imri_*.json` + `../../src_runs/logs/IMRI/imri_*.log`; run on GPU via
+  `../../src_runs/batch/batch.sh` (archived).
 
 ---
 

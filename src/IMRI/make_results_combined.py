@@ -4,10 +4,13 @@ Single source of truth: every number in results_combined.txt comes from a JSON p
 one of the CV scripts, so the compiled file can always be rebuilt after a new run.
     python make_results_combined.py
 """
-import json, numpy as np
+import json, os
+import numpy as np
+
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src_runs", "IMRI")   # results of these runs (src holds code only)
 
 sig = np.load("/scratch/e1583490/SK_files/data/signal/signal_parameter_array_IMRI.npy")
-J = lambda f: json.load(open(f))
+J = lambda f: json.load(open(os.path.join(DATA_DIR, f)))
 def cases(f):
     d = J(f); return {c["name"]: c for c in d.get("points", d.get("cases"))}
 
@@ -205,5 +208,5 @@ for nm in sorted(set(list(dv) + list(dv2)), key=lambda n: int(n[3:])):
             A(""); A(f"## {m:<6} (seed: from_MAP)   overlap = {b['ov_final']:.10f}   chi2 = {b['chi2']:.6e}")
             A(f"x_bf = {fmt(b['params'])}")
 A(""); A("# end of file")
-open("results_combined.txt", "w").write("\n".join(L) + "\n")
+open(os.path.join(DATA_DIR, "results_combined.txt"), "w").write("\n".join(L) + "\n")
 print(f"wrote results_combined.txt: {len(L)} lines")

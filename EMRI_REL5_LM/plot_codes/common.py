@@ -2,10 +2,11 @@
 (palette and grid layout as EMRI_1PA_PN_DEV/plot_codes/common.py)."""
 import numpy as np
 from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.patches import Rectangle
 
-from data import A_VALUES, E_VALUES, HERE
+from data import A_VALUES, C, E_VALUES, HERE
 
-PLOT_DIR = HERE.parent / "plots"
+PLOT_DIR = HERE.parent / f"plots{C.case_suffix(C.CASE)}"
 TITLE = "EMRI: 1PA signal, 0PA templates (T = 2.5 yr, 2nd-generation TDI AE, SNR 20)"
 LABEL = {"m1": "m1", "m2": "m2", "a": "a", "p0": "p0", "e0": "e0", "qS": "qS", "phiS": "φS",
          "Phi_phi0": "Φφ0", "Phi_r0": "Φr0", "c_p": "c_p", "c_e": "c_e", "c_Omphi": "c_Ωφ",
@@ -16,6 +17,41 @@ BLUES = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d3
 SEQ = LinearSegmentedColormap.from_list("seq_blue", BLUES)
 DIV = LinearSegmentedColormap.from_list("div_blue_red", ["#104281", "#3987e5", "#9ec5f4", MID,
                                                          "#f2a9a8", "#e34948", "#a32a29"])
+BETTER = DIV.reversed()   # r and gain maps: > 1 (REL5_1 better than the reference) is blue
+
+# "combined" case: every REL5_1 cell / point label says which fit it is: "prior_1" (outlined cell) for the
+# C.COMBINED_PRIOR points, "free" for the rest; every saved figure gets PRIOR_NOTE as a footnote.
+PRIOR_POINTS = tuple(C.COMBINED_PRIOR) if C.CASE == "combined" else ()
+FREE_POINTS = tuple(p for p in C.POINTS if p not in C.COMBINED_PRIOR)
+PRIOR_NOTE = (f"Combined REL5_1: prior_1 fit (all5 prior, k = 0.1, centred on the CPU free-fit coefficients) at "
+              f"{len(C.COMBINED_PRIOR)} points, idx{', '.join(C.COMBINED_PRIOR)} (outlined, tagged prior_1); free fit at "
+              f"the other {len(FREE_POINTS)}, idx{', '.join(FREE_POINTS)} (tagged free).")
+
+
+def prior_cells(points=PRIOR_POINTS):
+    """(row, column) grid cells of the given points: row = e0 index, column = a index (idx = 5 e0_index + a_index)."""
+    return [(int(i) // len(A_VALUES), int(i) % len(A_VALUES)) for i in points]
+
+
+def fit_tag(idx, points=PRIOR_POINTS):
+    """Which REL5_1 fit a point uses in the combined case ("" outside it)."""
+    if not points:
+        return ""
+    return "prior_1" if str(idx) in points else "free"
+
+
+def mark_cells(ax, cells):
+    """Tag every grid cell of a combined panel: the cells given are prior_1 (outlined), the others free."""
+    if not cells:
+        return
+    for y in range(len(E_VALUES)):
+        for x in range(len(A_VALUES)):
+            prior = (y, x) in cells
+            if prior:
+                ax.add_patch(Rectangle((x - 0.47, y - 0.47), 0.94, 0.94, fill=False, ec=TEXT, lw=2.2, zorder=3))
+            ax.text(x - 0.44, y + 0.44, "prior_1" if prior else "free", ha="left", va="top", fontsize=6,
+                    fontweight="bold" if prior else "normal", color=TEXT if prior else TEXT_2,
+                    bbox=dict(boxstyle="square,pad=0.1", fc=SURFACE, ec="none", alpha=0.85), zorder=4)
 
 
 def out_file(*parts):
@@ -45,13 +81,15 @@ def style_axes(ax, title):
     ax.set_facecolor(SURFACE)
 
 
-def heat(ax, fig, values, labels, cmap, norm, title, cbar_label, fontsize=8):
-    """Grid heat map with a text label per cell and its own colour bar."""
+def heat(ax, fig, values, labels, cmap, norm, title, cbar_label, fontsize=8, marked=None):
+    """Grid heat map with a text label per cell and its own colour bar. marked: grid cells to outline (default: the
+    prior points of the "combined" case; pass () for a panel that does not show REL5_1)."""
     im = ax.imshow(values, origin="lower", cmap=cmap, norm=norm, aspect="auto")
     for (y, x), text in np.ndenumerate(labels):
         ax.text(x, y, text, ha="center", va="center", fontsize=fontsize,
                 color=ink_on(cmap(norm(values[y, x]))))
     style_axes(ax, title)
+    mark_cells(ax, prior_cells() if marked is None else marked)
     cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
     cb.set_label(cbar_label, color=TEXT_2)
     cb.outline.set_visible(False)
@@ -60,5 +98,7 @@ def heat(ax, fig, values, labels, cmap, norm, title, cbar_label, fontsize=8):
 
 def save(fig, *parts, dpi=150):
     out = out_file(*parts)
+    if PRIOR_POINTS:
+        fig.text(0.01, -0.01, PRIOR_NOTE, ha="left", va="top", fontsize=10, color=TEXT_2)
     fig.savefig(out, dpi=dpi, facecolor=SURFACE, bbox_inches="tight")
     print(f"-> {out}")

@@ -7,8 +7,9 @@ trajectory at the injection (same as check_models/phase_fit.py):
     (ii) free         : coefficients and m1, m2, a, p0, e0, Phi_phi0, Phi_r0 fitted, seeded from (i).
                         The parameter shifts are the bias proxy (phases only, no noise weighting: a ranking).
 Forms: 0PA (no coefficients), B (4), REL5_1 (5), REL5_1S and REL5_1S2 (5, shifted by v0 = p0^-1/2 of the trial
-point, so they move with the fitted p0). The coefficients travel in the PN_v_3 deviation slots
-additional_args[5:10]; slot_flux() replaces flux.py's own deviation by the form's.
+point, so they move with the fitted p0), REL5_3, REL5_2v (5), REL6 (6), REL8_1 (8) and REL5_4_new (5) (forms_v3.py). The coefficients travel in
+the PN_v_3 deviation slots additional_args[5:10]; slot_flux() replaces flux.py's own deviation by the form's. A form
+with more than five (REL6, REL8_1) passes the rest as SlotFlux.EXTRA, set before each trajectory (flux.py is not changed).
     -> results/phase_fit_{grid}_idx{p}_{form}.json (rewritten after each fit)
 Run:  python phase_fit_v3.py --grid EMRI --point 4 --form REL5_1 > logs/phase_fit_EMRI_idx4_REL5_1.log
 """
@@ -21,7 +22,7 @@ from scipy.optimize import least_squares
 
 import forms_v3 as V
 
-FORMS = ("0PA", "B", "REL5_1", "REL5_1S", "REL5_1S2")
+FORMS = ("0PA", "B", "REL5_1", "REL5_1S", "REL5_1S2", "REL5_3", "REL6", "REL5_2v", "REL8_1", "REL5_4_new")
 PHYS_FREE = ["m1", "m2", "a", "p0", "e0", "Phi_phi0", "Phi_r0"]
 N_T = 400
 T_FRACTION = 0.99                  # compare up to this fraction of the signal's end (keeps clear of the plunge)
@@ -40,6 +41,7 @@ def slot_flux(form):
 
     class SlotFlux(SuperKludgeFlux):
         V0 = None                                             # v0 = p0^-1/2 of the current trial (shifted forms)
+        EXTRA = np.zeros(max(n - N_SLOTS, 0))                 # coefficients beyond the five slots
 
         def deviation_terms(self, *args):                    # switch off flux.py's own deviation
             return np.zeros(4)
@@ -52,7 +54,8 @@ def slot_flux(form):
             p, e = float(y[0]), float(y[1])
             S = V.lead_shapes(p, e) if kind == "lead" else base
             g = V.design(form, np.array([p ** -0.5]), SlotFlux.V0)[..., 0]    # (n, 4)
-            ydot[list(V.SLOTS)] += self.massratio * S * (self.dev_c[:n] @ g)
+            c = np.concatenate([np.asarray(self.dev_c[:min(n, N_SLOTS)], dtype=float), SlotFlux.EXTRA])
+            ydot[list(V.SLOTS)] += self.massratio * S * (c @ g)
 
     SlotFlux.__name__ = "SuperKludgeFlux"     # EMRIInspiral keys its SuperKludge set-up on this name
     return SlotFlux
@@ -86,9 +89,11 @@ class Problem:
 
     def residual(self, theta, coeffs):
         self.n_eval += 1
-        c = list(coeffs) + [0.0] * (N_SLOTS - len(coeffs))
+        c = list(coeffs[:N_SLOTS]) + [0.0] * (N_SLOTS - min(len(coeffs), N_SLOTS))
         args = [self.inj["chi2"], 0, 0, 0, int(self.n_c > 0), *c]
         self.flux.V0 = theta["p0"] ** -0.5
+        if self.n_c > N_SLOTS:
+            self.flux.EXTRA = np.asarray(coeffs[N_SLOTS:], dtype=float)
         try:
             t_end = self.traj(*self.masses(theta), *args, **self.kw(theta))[0][-1]
             if t_end < self.t[-1] * (1 - 1e-9):

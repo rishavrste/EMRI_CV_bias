@@ -1,5 +1,9 @@
 # EMRI Cutler–Vallisneri bias studies
 
+> **Layout (2026-11-15):** this folder holds the scripts only. Their outputs moved to `../../src_runs/EMRI/`
+> (`results_*.json`, `*.txt`; the scripts write there through `DATA_DIR`), the logs to
+> `../../src_runs/logs/EMRI/` and the PBS scripts to `../../src_runs/batch/`.
+
 This folder holds the EMRI runs that fit an **imperfect 0PA (adiabatic) template** — optionally
 with a flux **deviation** — to a **1PA injected signal**, and locate the resulting maximum-likelihood
 point (0PA "MAP"). The offset of that point from the injection is the systematic (Cutler–Vallisneri)

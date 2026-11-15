@@ -21,6 +21,7 @@ Run:  python gauss_cv_imri_tails_simple_pe.py
 
 import json
 import os
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src_runs", "IMRI")   # results of these runs (src holds code only)
 from datetime import datetime, timezone
 
 import numpy as np
@@ -255,7 +256,7 @@ def run_case(case):
     return out
 
 
-JSON_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+JSON_PATH = os.path.join(DATA_DIR,
                          f"results_imri_tails_{DEV_NAME}.json")
 
 

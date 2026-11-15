@@ -34,7 +34,8 @@ def figure(pts, kind, cl):
     norm = LogNorm(min(m.min() for m in maps.values()), max(m.max() for m in maps.values()))
     fig, axes = plt.subplots(1, 5, figsize=(29, 5.2), layout="constrained")
     for ax, (t, name) in zip(axes, TAGS.items()):
-        heat(ax, fig, maps[t], np.vectorize(lambda v: f"{v:.3g}")(maps[t]), SEQ, norm, name, "ρ_crit")
+        heat(ax, fig, maps[t], np.vectorize(lambda v: f"{v:.3g}")(maps[t]), SEQ, norm, name, "ρ_crit",
+             marked=None if t == "rel5" else ())
     for ax, ref in zip(axes[3:], ("0pa", "pn")):
         g = maps["rel5"] / maps[ref]
         lim = np.abs(np.log10(g)).max()

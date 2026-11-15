@@ -56,6 +56,7 @@ Run:  python gauss_cv_imri_dt5_rerun.py
 
 import json
 import os
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src_runs", "IMRI")   # results of these runs (src holds code only)
 from datetime import datetime, timezone
 
 import numpy as np
@@ -107,7 +108,7 @@ param_names_14 = ["m1", "m2", "a", "p0", "e0", "xI0", "dist", "qS", "phiS",
                   "qK", "phiK", "Phi_phi0", "Phi_theta0", "Phi_r0"]
 DT, T, CHI2 = 5.0, 1.0, 0.95          # <-- dt=5 is the point of this script
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = DATA_DIR
 SIGNAL_ARRAY = "/scratch/e1583490/SK_files/data/signal/signal_parameter_array_IMRI.npy"
 
 # grid index -> dt=10 T-channel power fraction (%), from snr_channels_imri.log.

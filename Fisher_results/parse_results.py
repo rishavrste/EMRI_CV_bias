@@ -23,8 +23,8 @@ import os
 import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-IMRI_TXT = os.path.join(HERE, "..", "src", "IMRI", "results_combined.txt")
-EMRI_TXT = os.path.join(HERE, "..", "src", "EMRI", "results_compiled.txt")
+IMRI_TXT = os.path.join(HERE, "..", "src_runs", "IMRI", "results_combined.txt")
+EMRI_TXT = os.path.join(HERE, "..", "src_runs", "EMRI", "results_compiled.txt")
 
 PARAM_NAMES_14 = ["m1", "m2", "a", "p0", "e0", "xI0", "dist", "qS", "phiS",
                   "qK", "phiK", "Phi_phi0", "Phi_theta0", "Phi_r0"]

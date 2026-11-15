@@ -18,6 +18,7 @@ Output: snr_overlap_dt5_imri.json + printed tables.
 Run:  python snr_overlap_dt5_imri.py
 """
 import json, os, glob
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src_runs", "IMRI")   # results of these runs (src holds code only)
 from datetime import datetime, timezone
 import numpy as np
 
@@ -41,7 +42,7 @@ P14 = ["m1","m2","a","p0","e0","xI0","dist","qS","phiS","qK","phiK",
 P9  = ["m1","m2","a","p0","e0","qS","phiS","Phi_phi0","Phi_r0"]
 P11 = P9 + ["dev_1","dev_2"]
 SIGNAL_ARRAY = "/scratch/e1583490/SK_files/data/signal/signal_parameter_array_IMRI.npy"
-HERE = os.path.dirname(os.path.abspath(__file__))
+HERE = DATA_DIR
 
 def pn_tail(a,b):     return [a,b,0.0,0.0]
 def simple_tail(a,b): return [0.0,0.0,a,b]

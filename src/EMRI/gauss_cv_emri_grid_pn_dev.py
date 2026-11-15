@@ -18,6 +18,7 @@ Run:  python gauss_cv_emri_grid_pn_dev.py
 
 import json
 import os
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src_runs", "EMRI")   # results of these runs (src holds code only)
 from datetime import datetime, timezone
 
 import numpy as np
@@ -250,7 +251,7 @@ def run_case(case):
                 start=start.copy(), params=theta.copy())
 
 
-JSON_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+JSON_PATH = os.path.join(DATA_DIR,
                          f"results_emri_grid_{DEV_NAME}.json")
 
 

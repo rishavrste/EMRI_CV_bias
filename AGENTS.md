@@ -1,5 +1,9 @@
 # EMRI_CV_bias — agent onboarding
 
+> **2026-11-15:** start from `README.md` (repo map), `RESULTS.md` and `CODE_REVIEW.md`. The current REL5_1 work
+> uses the shared package `rel5_lm/` with `EMRI_REL5_LM/` and `IMRI_REL5_LM/` as grid folders; the `src/` run
+> outputs moved to `src_runs/`. Sections below describe the earlier PN-deviation pipeline.
+
 Read this first in a new session. It is the durable state of the project: what the pipeline
 does, what has been established, what the traps are, and what is left to do.
 

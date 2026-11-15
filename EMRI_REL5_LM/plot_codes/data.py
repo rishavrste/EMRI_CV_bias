@@ -1,11 +1,15 @@
 """Per-point fits of 0PA, 0PA + PN and 0PA + REL5_1, each at its own Fisher (SNR 20, T = 2.5 yr).
 
-    load_points() -> one dict per grid point, sorted by idx:
+REL5_1 case from REL5_CASE (config.CASE: free, combined; prior_1 has only config.COMBINED_PRIOR); plots go to
+plots{_case}/. For a prior fit
+"fisher" is the data Fisher + the prior F; sigma_data is from the data Fisher alone (= sigma for free and 0PA, PN).
+
+    load_points(case) -> one dict per grid point, sorted by idx:
         idx, a, e0
         fits[tag] for tag in TAGS: names, bias (best fit - injection, phases wrapped), sigma (marginal,
             every other fitted parameter marginalised), mismatch 1 - O, rho_crit {cl: value},
             max1d (max over INTRINSIC of |b|/sigma, its parameter)
-Fishers: EMRI_1PA_PN_DEV/results/fisher_at_best/{0pa,pn} and results/fisher_at_best here.
+Fishers: EMRI_1PA_PN_DEV/results/fisher_at_best/{0pa,pn} and results/fisher_at_best{_case} here.
 """
 import sys
 from pathlib import Path
@@ -17,37 +21,42 @@ sys.path.insert(0, str(HERE.parent))                     # EMRI_REL5_LM, for con
 import config as C                                       # noqa: E402
 import make_summary as MS                                # noqa: E402
 
-TAGS = {"0pa": "0PA", "pn": "0PA + PN", "rel5": "0PA + REL5_1"}
+CASE_LABEL = {"free": "0PA + REL5_1", "prior_1": "0PA + REL5_1, prior_1 (all5 k=0.1, CPU free centre)",
+              "prior_2": "0PA + REL5_1, prior_2 (all5 k=0.3, CPU at-injection centre)",
+              "combined": "0PA + REL5_1, combined (free ×16, prior_1 ×9)"}
+TAGS = {"0pa": "0PA", "pn": "0PA + PN", "rel5": CASE_LABEL[C.CASE]}
 PHYS = list(C.PHYS)
 DEV = list(C.DEV_SLOTS)
 A_VALUES = [-0.9, -0.5, 0.0, 0.5, 0.9]
 E_VALUES = [0.1, 0.2, 0.3, 0.4, 0.5]
 
 
-def fisher_json(tag, point):
+def fisher_json(tag, point, case=C.CASE):
     if tag == "rel5":
-        return MS.new_fit(point)
+        return MS.new_fit(point, case)
     return MS.load(MS.OLD_FISHERS / tag / f"fisher_idx{point}.json")
 
 
 def summarise(d):
     names, G = d["names"], np.asarray(d["fisher"])
     sd = np.sqrt(np.abs(np.diag(MS.covariance(G))))
+    sd_data = np.sqrt(np.abs(np.diag(MS.covariance(np.asarray(d.get("fisher_data", d["fisher"]))))))
     D = MS.nd_distance(G, names, d["bias"])
     return dict(names=names, bias=dict(zip(names, d["bias"])), sigma=dict(zip(names, sd)),
+                sigma_data=dict(zip(names, sd_data)),
                 mismatch=1 - d["final_eval"]["overlap"], D=D,
                 rho_crit={cl: MS.rho_crit(D, cl) for cl in MS.CLS},
                 max1d=MS.max_1d(G, names, d["bias"]))
 
 
-def point_record(point):
+def point_record(point, case=C.CASE):
     row = C.signal_row(point)
     return dict(idx=int(point), a=round(float(row[C.COL["a"]]), 2), e0=round(float(row[C.COL["e0"]]), 2),
-                fits={tag: summarise(fisher_json(tag, point)) for tag in TAGS})
+                fits={tag: summarise(fisher_json(tag, point, case)) for tag in TAGS})
 
 
-def load_points():
-    return [point_record(p) for p in C.POINTS]
+def load_points(case=C.CASE):
+    return [point_record(p, case) for p in C.POINTS if MS.fisher_path(p, case).exists()]
 
 
 def grid(points, value):
