@@ -6,19 +6,22 @@ Template: 0PA, (False, False, False), plus the five REL5_1 coefficients free.
 Deviation (SuperKludge_r @ PN_v_3, few/trajectory/ode/flux.py), X = pdot, edot, Omega_phi, Omega_r:
     X += eta * X_0PA(p, e) * (c_X * v + K * v^4),      v = p^-1/2,  eta = m1 m2 / (m1 + m2)^2
 additional_args = [chi2, evolve_1PA, evolve_primary, evolve_2PA, deviation_included, c_p, c_e, c_Omphi, c_Omr, K].
+
+The EMRI settings of the shared code in ../rel5_lm (IMRI_REL5_LM/config.py is the same with the IMRI values).
 """
-import os
 import sys
 from pathlib import Path
 
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
 SK_FILES = Path("/scratch/e1583490/SK_files")      # holds overlap.py and data/
 OUT_ROOT = HERE / "results"
 SEEDS_FILE = OUT_ROOT / "seeds.json"               # make_seeds.py
-OLD_BEST_FITS = HERE.parent / "EMRI_1PA_PN_DEV" / "results" / "best_fits.json"   # 0PA fits, same TDI setup
-EMRI_V3 = HERE.parent / "EMRI_v_3"                 # forms_v3.py, phase_fit_v3.py (CPU seeds)
+OLD_BEST_FITS = REPO / "EMRI_1PA_PN_DEV" / "results" / "best_fits.json"   # 0PA and PN fits, same TDI setup
+OLD_FISHERS = REPO / "EMRI_1PA_PN_DEV" / "results" / "fisher_at_best"      # their Fishers: {0pa,pn}/fisher_idx{p}.json
+EMRI_V3 = REPO / "EMRI_v_3"                        # forms_v3.py, phase_fit_v3.py (CPU seeds, prior starts / centres)
 SUPERKLUDGE = Path("/home/svu/e1583490/packages_to_install/SuperKludge_r")
 SUPERKLUDGE_BRANCH = "PN_v_3"
 
@@ -61,9 +64,8 @@ ACCEPT_FLOOR = "0pa"
 # built at the first rung of the arm and held fixed for its other rungs; "prior_1_ladder" runs if "prior_1"
 # ends below the 0PA floor. A linear scan with the "full" Fishers predicted all five r >= 1 at these points for
 # k = 0.1 at a cost dchi2 <= 0.01 (SNR 20). The rank-1 directions "u1", "w_m2" of IMRI_REL5_LM are available too.
-# First run at the 9 points where the CPU fit beats the LM one (2, 3, 6, 7, 8, 10, 13, 17, 20); then at all 25 for
-# comparison (user, 2026-11-15).
-PRIOR_POINTS = POINTS
+# Run at the 9 points where the CPU fit beats the LM one (2, 3, 6, 7, 8, 10, 13, 17, 20); started at the other 16 for
+# comparison and cancelled (user, 2026-11-15): the 4 started are in results/prior_1_other_points/.
 # "prior_2" (user, 2026-11-15): the same all5 prior, k = 0.3, centred on the CPU *at-injection* coefficients (the phase
 # fit with m1, m2, a, p0, e0 held at the injection = the free LM seeds, results/seeds.json), started from the free LM
 # best fit ("full") so that the prior is built where the linear scan predicted it: all five r >= 1 at 19/25 points
@@ -75,41 +77,30 @@ PRIOR_WIDTH = {"prior_1": 0.1, "prior_2": 0.3}
 PRIOR_DIRS = {"prior_1": ("all5",), "prior_2": ("all5",)}
 PRIOR_CENTRE = {"prior_1": "free", "prior_2": "at_injection"}   # block of CPU_FIT whose coefficients are mu
 PRIOR_START = {"prior_1": "cpu_free", "prior_2": "full"}        # CPU free fit, or the free LM ("full") best fit
+PRIOR_TEXT = {"prior_1": "all5 prior, k = 0.1, centred on the CPU free-fit coefficients",
+              "prior_2": "all5 prior, k = 0.3, centred on the CPU at-injection coefficients"}
 CPU_FIT = EMRI_V3 / "results" / "phase_fit_EMRI_idx{point}_REL5_1.json"   # its "free" block
 
 # --- Fisher / summary / plot cases (user, 2026-11-15) ---------------------------
 # Each case is the best (highest-overlap) fit over its arms. For the prior case the Fisher used for sigma, bias/sigma
 # and the critical SNR is the data Fisher + the prior's F_cc (fisher_at_best.py stores both). Scripts pick the case
-# from the environment: REL5_CASE=prior_1 python make_summary.py (default "free").
+# from the environment (rel5_lm/cases.py): REL5_CASE=prior_1 python make_summary.py (default "free").
 CASES = {"free": ("full", "ladder"), "prior_1": ("prior_1", "prior_1_ladder"),
          "prior_2": ("prior_2", "prior_2_ladder")}
-CASE = os.environ.get("REL5_CASE", "free")
-
-
 # "combined" (user, 2026-11-15): the prior_1 fit at the points where the CPU fit beats the free LM one, the free
 # fit everywhere else. A plotting / summary case only: it has no arms of its own.
 COMBINED_PRIOR = ("2", "3", "6", "7", "8", "10", "13", "17", "20")
+COMBINED_ARM_CASE = "prior_1"
 
-
-def fisher_case(case, point):
-    """The case whose Fisher (and fit) a point uses."""
-    if case == "combined":
-        return "prior_1" if point in COMBINED_PRIOR else "free"
-    return case
-
-
-def case_note(case):
-    if case == "combined":
-        return "prior_1 at idx" + ", ".join(COMBINED_PRIOR) + "; free elsewhere"
-    return "arms " + ", ".join(CASES[case])
-
-
-def case_suffix(case):
-    return "" if case == "free" else f"_{case}"
-
-
-def fisher_dir(case):
-    return OUT_ROOT / f"fisher_at_best{case_suffix(case)}"
+# --- plots (rel5_lm/plots) ------------------------------------------------------------
+PLOT_TITLE = "EMRI: 1PA signal, 0PA templates (T = 2.5 yr, 2nd-generation TDI AE, SNR 20)"
+CASE_LABEL = {"free": "0PA + REL5_1", "prior_1": "0PA + REL5_1, prior_1 (all5 k=0.1, CPU free centre)",
+              "prior_2": "0PA + REL5_1, prior_2 (all5 k=0.3, CPU at-injection centre)",
+              "combined": "0PA + REL5_1, combined (free ×16, prior_1 ×9)"}
+CASE_TITLE = {"free": "free (all 25 free fits)", "combined": "combined (free ×16, prior_1 ×9)",
+              "prior_2": "prior_2 (calibration: injection-informed centre)"}                    # plots_compare
+COMPARE_CASES = ("free", "combined", "prior_2")
+CHECK_COEFFS = [0.330241, 11.8206, 1.93908, 1.01968, 62.8424]   # check_model.py: idx0 CPU free-fit coefficients
 
 
 def signal_row(point):

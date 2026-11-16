@@ -80,9 +80,10 @@ def build_point(Gd, sig_row, names, fixed=None):
     A deviation coefficient not in names stays at its value in fixed, else 0. chi2 (secondary
     spin) is the injected value in signal and template alike.
     """
-    base = {n: float(sig_row[COL[n]]) for n in ARGS14}
+    base = {n: float(sig_row[COL[n]]) for n in ARGS14}      # the 14 injected waveform parameters
     held = dict(fixed or {})
     chi2 = float(sig_row[COL["chi2"]])
+    # signal: SIGNAL_FLAGS = 1PA on, deviation off; computed once per point and T
     s = waveform_AE(Gd, base, add_args(chi2, C.SIGNAL_FLAGS, None))
     inner, sef, xp = Gd["inner"], Gd["sef"], Gd["xp"]
 
@@ -94,13 +95,15 @@ def build_point(Gd, sig_row, names, fixed=None):
         return p, {n: v.get(n, held.get(n, C.DEV_INJ[n])) for n in DEV_SLOTS}
 
     def make_h(vec):
+        """Template [A, E] at vec: TEMPLATE_FLAGS = 0PA, deviation on with vec's coefficients (flux.py REL5_1)."""
         p, dev = split(vec)
         return waveform_AE(Gd, p, add_args(chi2, C.TEMPLATE_FLAGS, dev))
 
     def residual(h):
-        return [a - b for a, b in zip(s, h)]
+        return [a - b for a, b in zip(s, h)]                # s - h per TDI channel
 
     def chi2r(vec):
+        """<s - h|s - h> at vec; 1e30 if the waveform fails (the LM then rejects the step)."""
         try:
             r = residual(make_h(vec))
             return inner(r, r)

@@ -5,7 +5,7 @@
 #PBS -k oed
 
 # Prior arm (run_lm.py --arm $ARM, ARM = prior_1 by default) of the 0PA + REL5_1 template at the EMRI points in
-# $POINTS ("2:3:6", one after another): CPU free-fit start, Gaussian prior on the coefficients of width
+# $POINTS ("2:3:6", one after another): start config.PRIOR_START[ARM], Gaussian prior on the coefficients of width
 # config.PRIOR_WIDTH[ARM] along config.PRIOR_DIRS[ARM] -> results/$ARM/. Needs SuperKludge_r on PN_v_3 and the CPU
 # fits (EMRI_v_3/results/phase_fit_EMRI_idx{i}_REL5_1.json). Each point logs to logs/{ARM}_idx{i}.log. Submit with:
 #   qsub -N rel5_pa5 -v POINTS=2:3:6:7:8:10:13:17:20 -o logs/pbs_prior_1.out -e logs/pbs_prior_1.err batch_prior.sh

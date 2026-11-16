@@ -34,9 +34,9 @@ def cpu_fit(point):
 def cpu_start(point):
     free = cpu_fit(point)["free"]
     row = C.signal_row(point)
-    theta = {n: C.injected_value(row, n) for n in C.FIT_PARAMS}
-    theta.update({n: float(free["theta"][n]) for n in C.PHYS if n in free["theta"]})
-    theta.update(zip(C.DEV_SLOTS, map(float, free["coeffs"])))
+    theta = {n: C.injected_value(row, n) for n in C.FIT_PARAMS}                     # everything at the injection,
+    theta.update({n: float(free["theta"][n]) for n in C.PHYS if n in free["theta"]})  # then what the CPU fit moved
+    theta.update(zip(C.DEV_SLOTS, map(float, free["coeffs"])))                       # and its five coefficients
     return vector(theta)
 
 

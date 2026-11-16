@@ -35,8 +35,10 @@ def as_dict(names, vec):
 # --- one rung -------------------------------------------------------------------------
 def make_prior(P, point, arm, theta0):
     """Build the arm's prior at theta0 (config.PRIOR_* of the arm without its "_ladder" suffix)."""
-    base = arm.removesuffix("_ladder")
-    free = S.free_fit(point)
+    base = arm.removesuffix("_ladder")              # "prior_1_ladder" uses prior_1's settings
+    free = S.free_fit(point)                        # only for the drift diagnostic
+    # F from the data Fisher at theta0; centre = the CPU fit's coefficients of block PRIOR_CENTRE ("free" or
+    # "at_injection")
     return PR.build_prior(P, theta0, C.PRIOR_WIDTH[base], C.PRIOR_DIRS[base],
                           mu_c=S.cpu_coeffs(point, C.PRIOR_CENTRE[base]),
                           free_coeffs=None if free is None else [free["theta_final"][n] for n in C.DEV_SLOTS])
@@ -56,7 +58,7 @@ def run_rung(Gd, point, theta0, arm, stem, start, prior=None):
     """LM climb at one point and one observation time, from theta0. prior: None, "build" (make_prior at theta0)
     or a prior dict; it is written to the output as "prior"."""
     names = C.FIT_PARAMS
-    P = build_point(Gd, C.signal_row(point), names)
+    P = build_point(Gd, C.signal_row(point), names)       # signal, template, inner product, derivatives at this T
     tag = f"{arm} {stem} T={Gd['T']} {start} {C.point_label(point)}"
     path = C.OUT_ROOT / arm / f"{stem}_{C.point_label(point)}.json"
     t0 = time.time()
@@ -69,7 +71,7 @@ def run_rung(Gd, point, theta0, arm, stem, start, prior=None):
     if prior is not None:
         out["prior"] = PR.to_record(prior)
 
-    def checkpoint(cur, sigma, history):
+    def checkpoint(cur, sigma, history):            # called by lm_climb after every accepted step
         write_json(path, dict(out, theta_current=as_dict(names, cur), sigma_current=as_dict(names, sigma),
                               history=history, running=True, seconds=time.time() - t0))
 
@@ -101,14 +103,14 @@ def climb_arm(xp, use_gpu, point, arm, theta=None, start="seed", prior=None):
     dt = point_T_dt(C.signal_row(point))[1]
     theta = S.seed(point) if theta is None else theta
     for k, t in enumerate(rungs):
-        Gd = build_grid(xp, use_gpu, t, dt)
-        stem = "lm" if k == len(rungs) - 1 else f"lm_T{t:g}"
+        Gd = build_grid(xp, use_gpu, t, dt)                   # response and inner product for observation time t
+        stem = "lm" if k == len(rungs) - 1 else f"lm_T{t:g}"  # only the last rung is the arm's result lm_idx{p}.json
         out = run_rung(Gd, point, theta, arm, stem, start, prior)
         if prior is not None:
-            prior = PR.from_record(out["prior"])
+            prior = PR.from_record(out["prior"])              # built at rung 1, then the same F, mu for every rung
         del Gd
         free_gpu(xp)
-        theta = np.array([out["theta_final"][n] for n in C.FIT_PARAMS])
+        theta = np.array([out["theta_final"][n] for n in C.FIT_PARAMS])   # next rung starts from this fit
         start = f"T{t:g}_final"
     return out
 
@@ -116,7 +118,7 @@ def climb_arm(xp, use_gpu, point, arm, theta=None, start="seed", prior=None):
 def climb_with_fallback(xp, use_gpu, point, arm, theta=None, start="seed", prior=None):
     """climb_arm(arm); then "<arm>_ladder" (or "ladder" for "full") from the same start if it failed or ended
     below the 0PA overlap."""
-    floor = S.floor_overlap(point)
+    floor = S.floor_overlap(point)                  # overlap of the 0PA best fit: a REL5_1 fit must beat it
     try:
         ov = climb_arm(xp, use_gpu, point, arm, theta, start, prior)["final_eval"]["overlap"]
     except Exception as exc:                                # noqa: BLE001  fall through to the ladder
@@ -130,6 +132,7 @@ def climb_with_fallback(xp, use_gpu, point, arm, theta=None, start="seed", prior
 
 
 def prior_point(xp, use_gpu, point, arm):
+    """A prior arm at one point: start from config.PRIOR_START ("cpu_free" or "full"), build the prior there."""
     start = C.PRIOR_START[arm]
     climb_with_fallback(xp, use_gpu, point, arm, S.prior_start(point, start), start, "build")
 
@@ -150,6 +153,7 @@ def reseed(xp, use_gpu, points, src):
 
 
 def climb(xp, use_gpu, point, arm):
+    """--arm dispatch: auto = full (+ ladder if needed), ladder = ladder only, anything else = a prior arm."""
     if arm == "auto":
         climb_with_fallback(xp, use_gpu, point, "full")
     elif arm == "ladder":

@@ -1,6 +1,6 @@
 # Results
 
-Status 2026-11-15. Numbers come from the folders named in each section; per-point tables are there.
+Status 2026-11-16. Numbers come from the folders named in each section; per-point tables are there.
 Convention throughout: **r = |b_0PA| / |b_template|** per parameter, b = best fit − injection (phases wrapped);
 **r > 1 means the template's best fit is closer to the injection than plain 0PA**. "All five" = m1, m2, a, p0, e0.
 
@@ -94,11 +94,25 @@ at-injection coefficients). all5 wins almost everywhere. One uniform setting ove
 
 No prior on these coefficients fixes the a = +0.9 spin (best r: idx4 0.23, idx9 0.60, idx14 0.95).
 
-### 4.5 prior_2 — calibration test, running
+### 4.5 prior_2 — calibration test (`results/prior_2/README.md`)
 all5, k = 0.3, centred on the CPU **at-injection** coefficients (= the free LM seeds), started from the free LM fit,
 all 25 points (jobs 718497–718500). **The centre comes from a fit with the physical parameters held at the
 injection, so it carries knowledge of the true source: read prior_2 as an injection-informed upper bound, not an
-analysis one could run on data.** Predicted (linear): 19/25, overlap still above 0PA at 24/25 (not idx21).
+analysis one could run on data.**
+
+| | free | combined | prior_2 |
+|---|---|---|---|
+| median r m1 / m2 / a / p0 / e0 | 9.6 / 0.28 / 7.1 / 12.7 / 1.26 | 10.2 / 1.83 / 7.1 / 16.1 / 2.94 | 17.9 / 1.51 / 13.7 / 18.2 / 4.22 |
+| all five r ≥ 1 | 7/25 | **15/25** | 11/25 |
+| median worst r | 0.25 | 1.52 | 0.93 |
+
+* All 25 stay above the 0PA overlap (idx21 only through the T ladder); 1 − O 1.1e-6 … 4.3e-4.
+* The linear prediction (19/25) was not reached: the real climbs end farther from the linear point, mostly in m2.
+* prior_2 fixes idx1, 8, 11, 14 (idx14 including the a = +0.9 spin, r 1.12) but loses m2 at most prior_1 points
+  (idx2, 3, 7, 10, 13) and at idx18, 23, 24. Failing in every case: idx0, 5, 15, 21 and the spin at idx4 (0.23), idx9 (0.58).
+* Even an injection-informed centre does not reach r ≥ 1 everywhere.
+* Fisher (data + prior): median σ/σ_0PA m1 / m2 / a / p0 / e0 17.5 / 127 / 12.1 / 21.1 / 7.8; ρ_crit nD 90 % median 1260
+  (min 67.5), about the free fits' (1020, 68): σ shrinks but so does the bias.
 
 ## 5. IMRI, 0PA + REL5_1 LM (`IMRI_REL5_LM/`)
 
@@ -133,4 +147,4 @@ analysis one could run on data.** Predicted (linear): 19/25, overlap still above
 | IMRI signal SNR | 19.80–20.62 instead of 20 (SK_files distances); "SNR 20" numbers off by ≤ 3 %, same for 0PA, PN, REL5_1. Not corrected |
 | EMRI `run_lm.py` | `reseed()` was defined twice and a section header duplicated (from porting the IMRI prior code); removed in `rel5_lm/run_lm.py` |
 | plot convention | EMRI `fit/r_factor.png` and `overall_r` used the inverted r (REL5/0PA); regenerated with r = \|b_0PA\|/\|b\| |
-| shared code | IMRI outputs regenerated with `rel5_lm` are identical to the old ones; prior F and mu identical to the old code |
+| shared code | IMRI and EMRI outputs regenerated with `rel5_lm` (summaries, tables) are identical to the old ones; prior F and mu identical to the old code. GPU check (`check_model.py`) and the prior_2 Fisher ran with the shared code: check identical to the first one, overlaps at all 25 prior_2 fits identical to the LM runs |

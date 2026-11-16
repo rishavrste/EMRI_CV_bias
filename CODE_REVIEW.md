@@ -16,18 +16,18 @@ ones. No waveform, no detector, no noise weighting: a fast ranking of forms and 
 
 | step | where | note |
 |---|---|---|
-| form definitions: X += eta · S_X · Σ_k c_k g_kX(v) | `forms_v3.py:145` `make_forms`, helpers `unit` / `channels` / `every` (`:125`–`:135`) | REL5_1 = `[unit(k, v) for k in 0..3] + [every(v^4)]` |
-| design matrix g_kX(v) | `forms_v3.py:176` `design` | |
-| expected coefficients (rate fit along the 1PA track) | `forms_v3.py:184` `fit`, `phase_fit_v3.py:148` `expected_coeffs` | the stage-1 seed |
-| the deviation inside the ODE | `phase_fit_v3.py:37` `slot_flux` → `modify_rhs` (`:49`) | switches flux.py's own deviation off and adds the form's; extra coefficients via `SlotFlux.EXTRA` |
-| residual | `phase_fit_v3.py:64` `Problem`, `residual` (`:90`) | a trajectory that plunges early returns 1e3 everywhere |
-| the fit | `phase_fit_v3.py:114` `fit` | `free_phys=False`: coefficients only; `True`: + m1, m2, a, p0, e0, Φ_φ0, Φ_r0 |
-| two stages | `phase_fit_v3.py:157` `run` | at_injection (physics fixed) → free (seeded from it) |
+| form definitions: X += eta · S_X · Σ_k c_k g_kX(v) | `forms_v3.py:152` `make_forms`, helpers `unit` / `channels` / `every` (`:132`–`:142`) | REL5_1 = `[unit(k, v) for k in 0..3] + [every(v^4)]` |
+| design matrix g_kX(v) | `forms_v3.py:186` `design` | |
+| expected coefficients (rate fit along the 1PA track) | `forms_v3.py:194` `fit`, `phase_fit_v3.py:163` `expected_coeffs` | the stage-1 seed |
+| the deviation inside the ODE | `phase_fit_v3.py:39` `slot_flux` → `modify_rhs` (`:51`) | switches flux.py's own deviation off and adds the form's; extra coefficients via `SlotFlux.EXTRA` |
+| residual | `phase_fit_v3.py:68` `Problem`, `residual` (`:96`) | a trajectory that plunges early returns 1e3 everywhere |
+| the fit | `phase_fit_v3.py:124` `fit` | `free_phys=False`: coefficients only; `True`: + m1, m2, a, p0, e0, Φ_φ0, Φ_r0 |
+| two stages | `phase_fit_v3.py:172` `run` | at_injection (physics fixed) → free (seeded from it) |
 | output | `results/phase_fit_{grid}_idx{p}_{form}.json` | blocks `at_injection`, `free`: coeffs, theta, shift, rms |
 
-Points to check: relative finite-difference steps `STEP` (`phase_fit_v3.py:31`), `MAX_NFEV` 60 × (n + 1);
+Points to check: relative finite-difference steps `STEP` (`phase_fit_v3.py:33`), `MAX_NFEV` 60 × (n + 1);
 xtol = 1e-12 still lets it stop at local minima (see `EMRI_v_3/README.md`). The CPU prior variant is
-`prior_fit_v3.py`: residual rows L (c − μ) appended (`:79`), L from J^T J at the injection (`:34`, `:49`).
+`prior_fit_v3.py`: residual rows L (c − μ) appended (`:85`), L from J^T J at the injection (`:35`, `:51`).
 
 **Used downstream:** `at_injection` coefficients → GPU seeds (`rel5_lm/make_seeds.py`) and the prior_2 centre;
 `free` block → prior_1 start and centre (`rel5_lm/starts.py:34`, `:43`).
@@ -48,13 +48,13 @@ in all 14 parameters, with the full LISA response and noise-weighted inner produ
 | step | where | note |
 |---|---|---|
 | response, inner product, SEF for one T | `model.py:47` `build_grid` | 2nd-gen TDI A+E, `config.GEN` ("rishav") |
-| signal, template, residual, derivatives at a point | `model.py:77` `build_point` | deviation coefficients are SEF `add_param_args` in additional_args order (`:110`) |
+| signal, template, residual, derivatives at a point | `model.py:77` `build_point` | deviation coefficients are SEF `add_param_args` in additional_args order (`:113`) |
 | absolute SEF step grids near zero | `model.py:70` `step_grids` | a, coefficients with \|value\| < `NEAR_ZERO` |
-| G and g | `lm.py:40` `fisher_and_gradient` | |
-| one damped step | `lm.py:75` `lm_step` | Nielsen update; physical box `lm.py:21` |
-| the climb | `lm.py:104` `lm_climb` | re-scan SEF steps every 3 iterations; stops: overlap target, rel_tol 1e-9, λ exhausted, 1000 its |
-| one rung (one T) | `run_lm.py:55` `run_rung` | JSON checkpoint after every accepted step (`running: true`) |
-| arms | `run_lm.py:97` `climb_arm` (rungs), `:116` `climb_with_fallback` (ladder if below the 0PA overlap) | `full` from the seed (`starts.py:26`) |
+| G and g | `lm.py:43` `fisher_and_gradient` | |
+| one damped step | `lm.py:81` `lm_step` | Nielsen update; physical box `lm.py:21` |
+| the climb | `lm.py:113` `lm_climb` | re-scan SEF steps every 3 iterations; stops: overlap target, rel_tol 1e-9, λ exhausted, 1000 its |
+| one rung (one T) | `run_lm.py:57` `run_rung` | JSON checkpoint after every accepted step (`running: true`) |
+| arms | `run_lm.py:99` `climb_arm` (rungs), `:118` `climb_with_fallback` (ladder if below the 0PA overlap) | `full` from the seed (`starts.py:26`) |
 | output | `results/{arm}/lm_idx{p}.json` | `theta_final`, `final_eval`, `sigma_final`, `history` (every iteration) |
 
 Then `fisher_at_best.py` (Fisher at the best fit, steps doubled as a check) and `make_summary.py` (σ, nD distance,
@@ -80,10 +80,10 @@ Then `fisher_at_best.py` (Fisher at the best fit, steps doubled as a check) and 
 |---|---|---|
 | prior settings of an arm | `config.PRIOR_WIDTH`, `PRIOR_DIRS`, `PRIOR_CENTRE`, `PRIOR_START` | EMRI prior_1: k 0.1, all5, centre CPU free, start CPU free; prior_2: k 0.3, all5, centre CPU at-injection, start free LM fit |
 | start and centre | `starts.py:61` `prior_start`, `:43` `cpu_coeffs` | |
-| F from G | `prior.py:60` `prior_from_fisher` → `:48` `coefficient_prior`, `:41` `directions` | pure numpy, testable without a GPU |
-| G at the start | `prior.py:77` `build_prior` | one SEF derivative call |
-| prior in the objective | `lm.py:60` `prior_penalty`, `:68` `with_prior`, `lm_climb` `objective` (`:116`) | |
-| the arm | `run_lm.py:36` `make_prior`, `:132` `prior_point` | `<arm>_ladder` if the climb ends below the 0PA overlap |
+| F from G | `prior.py:66` `prior_from_fisher` → `:51` `coefficient_prior`, `:42` `directions` | pure numpy, testable without a GPU |
+| G at the start | `prior.py:83` `build_prior` | one SEF derivative call |
+| prior in the objective | `lm.py:65` `prior_penalty`, `:73` `with_prior`, `lm_climb` `objective` (`:125`) | |
+| the arm | `run_lm.py:36` `make_prior`, `:134` `prior_point` | `<arm>_ladder` if the climb ends below the 0PA overlap |
 | stored | `results/{arm}/lm_idx{p}.json` → `prior` (F, μ, u, directions, G_start, drift check) | `fisher_at_best.py` adds F to the data Fisher for σ and ρ_crit |
 
 Points to check: F is built from G at the *start*, not at the optimum; the centre μ_c of prior_2 comes from a fit

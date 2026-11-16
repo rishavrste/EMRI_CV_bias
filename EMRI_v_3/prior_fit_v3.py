@@ -27,11 +27,13 @@ DIRS = ("u1", "w_m2")
 
 # --- the prior ------------------------------------------------------------------------------------
 def abs_steps(x0, n_phys):
+    """Absolute central-difference steps: the relative STEP / COEFF_STEP times max(|x|, 1) (finite near zero)."""
     return np.array([STEP[n] * max(abs(v), 1.0) for n, v in zip(PHYS_FREE, x0[:n_phys])]
                     + [COEFF_STEP * max(abs(v), 1.0) for v in x0[n_phys:]])
 
 
 def jacobian(res, x0, h):
+    """d residual / dx by central differences, one column per parameter: (n_residual, n_x)."""
     cols = []
     for i in range(x0.size):
         e = np.zeros_like(x0)
@@ -49,11 +51,15 @@ def covariance(G):
 def build_prior(G, n_phys, mu, k, dirs):
     """Rows L with L^T L = F, so that the prior adds |L (c - mu)|^2 to the cost."""
     S = covariance(G)
-    ic = np.arange(n_phys, G.shape[0])
-    S_cc = S[np.ix_(ic, ic)]
-    D = np.sqrt(np.diag(S_cc))
-    evals, evecs = np.linalg.eigh(S_cc / np.outer(D, D))
+    ic = np.arange(n_phys, G.shape[0])                    # coefficient indices (x = [physical, coefficients])
+    S_cc = S[np.ix_(ic, ic)]                              # coefficient covariance, physical parameters marginalised
+    D = np.sqrt(np.diag(S_cc))                            # data sigma of each coefficient
+    evals, evecs = np.linalg.eigh(S_cc / np.outer(D, D))  # correlation matrix; eigh sorts ascending
+    # u1: largest correlation eigenvector (the flattest direction), back in raw coefficient units;
+    # w_m2: the coefficient combination that m2 regresses on
     vecs = {"u1": evecs[:, -1] / D, "w_m2": np.linalg.solve(S_cc, S[ic, PHYS_FREE.index("m2")])}
+    # one row per direction v: L_v = v / (k sqrt(v^T S_cc v)), so |L_v (c - mu)|^2 = (v.(c - mu))^2 / (k sigma_v)^2,
+    # sigma_v = the data sigma of v.c; summed over rows, L^T L = F
     L = np.array([vecs[d] / (k * np.sqrt(float(vecs[d] @ S_cc @ vecs[d]))) for d in dirs])
     info = dict(mu=list(map(float, mu)), k=k, dirs=list(dirs), corr_evals=evals.tolist(), sigma_c=D.tolist(),
                 u1=evecs[:, -1].tolist(), directions={d: vecs[d].tolist() for d in dirs})
@@ -74,9 +80,10 @@ def prior_fit(P, mu, k, dirs):
         return P.residual(*split(x))
 
     J = jacobian(data_res, x0, abs_steps(x0, n_phys))
-    L, info = build_prior(J.T @ J, n_phys, mu, k, dirs)
+    L, info = build_prior(J.T @ J, n_phys, mu, k, dirs)   # J^T J: the phase-residual analogue of the Fisher
 
     def res(x):
+        # data rows + prior rows: least_squares then minimises |r|^2 + (c - mu)^T F (c - mu)
         return np.concatenate([data_res(x), L @ (x[n_phys:] - mu)])
 
     steps = np.array([STEP[n] for n in PHYS_FREE] + [COEFF_STEP] * len(mu))
@@ -84,7 +91,7 @@ def prior_fit(P, mu, k, dirs):
     sol = least_squares(res, x0, method="trf", x_scale="jac", diff_step=steps,
                         max_nfev=MAX_NFEV * (x0.size + 1), xtol=1e-12, ftol=1e-12, gtol=1e-12)
     theta, c = split(sol.x)
-    r_data = sol.fun[:-len(dirs)]
+    r_data = sol.fun[:-len(dirs)]                         # the last len(dirs) entries are the prior rows
     return dict(prior=info, start=summary(data_res(x0)), final=summary(r_data),
                 prior_term=float(np.sum(sol.fun[-len(dirs):] ** 2)), nfev=int(sol.nfev), status=sol.message,
                 seconds=time.time() - t0, coeffs=list(map(float, c)), theta=theta,
@@ -93,7 +100,7 @@ def prior_fit(P, mu, k, dirs):
 
 def run(grid, point, form_name, k, dirs):
     base = json.loads((V.RES / f"phase_fit_{grid}_idx{point}_{form_name}.json").read_text())
-    mu = np.array(base["at_injection"]["coeffs"])
+    mu = np.array(base["at_injection"]["coeffs"])         # prior centre: the at-injection coefficients
     P = Problem(grid, point, form_name, V.make_forms({}))
     out = dict(grid=grid, point=point, form=form_name, injection=P.inj, **prior_fit(P, mu, k, dirs))
     f = out["final"]

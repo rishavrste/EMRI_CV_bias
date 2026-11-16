@@ -31,6 +31,10 @@ X = pdot, edot, Omega_phi, Omega_r, and S_X is either the leading 1PA shape ("le
                      four rates; also the singular values of each perturbed basis      -> results/rates.json
 --dephase --grid --point : one trajectory per form at the injection with the expected x, 1PA - form phases
                      (end and rms, as check_models/fit_forms.py)                       -> results/dephase_{grid}_idx{p}.json
+
+A form is a tuple (kind, [g_0, g_1, ...][, "v0"]): kind = "lead" or "0pa" picks S_X; each g_k(v[, v0]) returns a
+(4, n) array, its value in the four channels (pdot, edot, Omega_phi, Omega_r). Used by phase_fit_v3.py: make_forms,
+design (g_kX at a v), fit (the expected coefficients = the seed of the CPU fit), lead_shapes, track_inputs.
 """
 import argparse
 import json
@@ -74,6 +78,8 @@ def branch_check():
 # --- rates ------------------------------------------------------------------------------------
 def lead_shapes(p, e):
     """(4, n) leading 1PA shapes (as flux.py)."""
+    # pdot: (1-e^2)^1.5 (8 + 7e^2) / p^3.5   (the PN-deviation shape),  edot: e (1-e^2)^1.5 (304 + 121e^2) / p^4.5,
+    # Omega_phi, Omega_r: (1-e^2)^1.5 / p^2
     f = (1 - e * e) ** 1.5
     return np.array([f * (8 + 7 * e * e) / p ** 3.5, e * f * (304 + 121 * e * e) / p ** 4.5, f / p ** 2, f / p ** 2])
 
@@ -87,7 +93,8 @@ def rates_0pa(m1, m2, a, chi2, p, e):
     """(4, n) template 0PA rates from SuperKludgeFlux itself, in the units the deviation is added in."""
     from few.trajectory.ode.flux import SuperKludgeFlux
     fl = SuperKludgeFlux()
-    fl.add_fixed_parameters(m1, m2, a, [chi2, 0, 0, 0, 0])
+    fl.add_fixed_parameters(m1, m2, a, [chi2, 0, 0, 0, 0])            # 1PA off, deviation off: pure 0PA
+    # evaluate the rhs at each (p, e) of the track, equatorial (x = 1); keep pdot, edot, Omega_phi, Omega_r
     out = np.array([fl(np.array([pi, ei, 1.0, 0.0, 0.0])).copy() for pi, ei in zip(p, e)])
     return out[:, SLOTS].T
 
@@ -143,6 +150,9 @@ def cubic(b):
 
 
 def make_forms(bases):
+    """name -> form. bases: {f: SVD beta} for the SVDf forms ({} skips them).
+    E.g. REL5_1 = [v in pdot only, v in edot only, v in Omega_phi only, v in Omega_r only, v^4 in all four]
+    -> coefficients (c_p, c_e, c_Omphi, c_Omr, K), the order of flux.py's slots."""
     one = lambda v: 1 + 0 * v
     forms = {
         "B": ("lead", [unit(k, one) for k in range(4)]),
@@ -184,11 +194,14 @@ def design(form, v, v0=None):
 def fit(form, S, v, target):
     """Expected x: least squares of S_X sum_k x_k g_kX to the 1PA rate, each rate weighted by 1/rms. Returns x, rel.
     v runs along the track from its start, so v0 = v[0] for shifted forms."""
+    # S: (4, n) shapes along the track; target: (4, n) SK 1PA functions (the rate added is eta * target, and the
+    # deviation adds eta * S * sum_k x_k g_k, so eta cancels). Each channel weighted by 1 / its rms, so the four
+    # rates count equally despite their different sizes.
     w = 1 / np.sqrt(np.mean(target ** 2, axis=1, keepdims=True))
-    G = design(form, v, v[0]) * S[None] * w[None]
-    x = np.linalg.lstsq(G.reshape(G.shape[0], -1).T, (target * w).ravel(), rcond=None)[0]
-    rem = target - S * np.einsum("k,kcn->cn", x, design(form, v, v[0]))
-    rel = np.sqrt(np.mean(rem ** 2, axis=1) / np.mean(target ** 2, axis=1))
+    G = design(form, v, v[0]) * S[None] * w[None]                         # (n_params, 4, n) design matrix
+    x = np.linalg.lstsq(G.reshape(G.shape[0], -1).T, (target * w).ravel(), rcond=None)[0]   # linear in x: one solve
+    rem = target - S * np.einsum("k,kcn->cn", x, design(form, v, v[0]))  # what the form cannot absorb
+    rel = np.sqrt(np.mean(rem ** 2, axis=1) / np.mean(target ** 2, axis=1))   # relative rms remainder per channel
     return x, rel
 
 
@@ -199,6 +212,7 @@ def load_track(grid, point):
 
 
 def track_inputs(tr, need_0pa):
+    """Along a stored 1PA track: v = p^-1/2, the shapes S ("lead", and "0pa" if asked) and the SK 1PA functions."""
     p, e = tr["p"], tr["e"]
     S = {"lead": lead_shapes(p, e)}
     if need_0pa:

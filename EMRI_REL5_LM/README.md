@@ -3,6 +3,9 @@
 Goal: a deviation with ≤ 5 free coefficients that absorbs the 1PA physics, so that the best fit of the
 0PA template lands as close to the injection as possible (smallest absolute bias).
 
+The code is the shared package `../rel5_lm` (see its README; IMRI_REL5_LM uses the same code). This folder holds the
+EMRI settings (`config.py`), entry scripts, batch scripts, results and plots.
+
 ## 1. Setup
 
 | item | value |
@@ -14,7 +17,7 @@ Goal: a deviation with ≤ 5 free coefficients that absorbs the 1PA physics, so 
 | fitted (14) | m1, m2, a, p0, e0, qS, phiS, Phi_phi0, Phi_r0 + c_p, c_e, c_Omphi, c_Omr, K |
 | held at injection | distance, spin orientation, Phi_theta0, chi2 (secondary spin) |
 | data | EMRI grid (25 points, `idx = e0_index·5 + a_index`), T = 2.5 yr, dt = 10 s, 2nd-gen TDI A+E, DC bin dropped, "rishav" setup, signal SNR 20 |
-| LM | `lm.py`, LAMBDA0 1e-6, SEF stable derivatives (order 6, 12 deltas, re-scanned every 3 steps), absolute step grid near zero for the coefficients and for a |
+| LM | `rel5_lm/lm.py`, LAMBDA0 1e-6, SEF stable derivatives (order 6, 12 deltas, re-scanned every 3 steps), absolute step grid near zero for the coefficients and for a |
 | 0PA / PN references | `EMRI_1PA_PN_DEV/results/best_fits.json` and its `results/fisher_at_best/{0pa,pn}` (same TDI setup) |
 
 **Do not touch `flux.py` on PN_v_3** while any REL5_1 GPU job runs — the template is the
@@ -24,15 +27,16 @@ editable `few` install. `run_lm.py` and `fisher_at_best.py` stop if SuperKludge_
 
 | file | what it does |
 |---|---|
-| `config.py` | controls, paths, parameter lists, arms (`full`, `ladder`, `reseed`) |
-| `model.py`, `lm.py` | waveform, inner product, SEF derivatives; damped LM climb |
+| `config.py` | EMRI settings: controls, paths, parameter lists, arms (`full`, `ladder`, `reseed`, `prior_1`, `prior_2`), prior settings, cases, plot text |
+| `_setup.py` + the entry scripts below | each is three lines that run the module of the same name in `../rel5_lm` with this config |
 | `check_model.py`, `batch_check.sh` | GPU wiring check: GR limit (all coefficients 0 = plain 0PA), response, every slot reaches flux.py |
 | `make_seeds.py` | CPU seeds: injected physical parameters + coefficients from a phase fit to the 1PA phases (`EMRI_v_3`) -> `results/seeds.json` |
 | `run_lm.py`, `batch_lm.sh` | LM per point: `full` at T = 2.5 yr; `ladder` only if `full` ends below the 0PA overlap -> `results/full/lm_idx{p}.json` |
 | `run_lm.py --coeff-seed-from J`, `batch_reseed.sh` | `reseed` arm: injected physical parameters + point J's fitted coefficients -> `results/reseed/` |
-| `fisher_at_best.py`, `batch_fisher.sh` | 14-parameter Fisher at each best fit, repeated with SEF steps doubled -> `results/fisher_at_best/fisher_idx{p}.json` |
-| `make_summary.py` | fits, conditioning, critical SNR vs 0PA and PN -> `results/summary.md` |
-| `plot_codes/` | all plots and tables below -> `plots/` (each script regenerates its own outputs) |
+| `run_lm.py --arm prior_1` / `prior_2`, `batch_prior.sh` (`ARM=…`, `POINTS=…`) | LM with a Gaussian prior on the coefficients (§5.3) -> `results/{prior_1,prior_2}/` (+ `_ladder` if needed) |
+| `fisher_at_best.py --case C`, `batch_fisher.sh` (`CASE=…`) | 14-parameter Fisher at each best fit (prior cases: data + prior F), repeated with SEF steps doubled -> `results/fisher_at_best{,_prior_1}/fisher_idx{p}.json` |
+| `make_summary.py` (`REL5_CASE=free / prior_1 / combined`) | fits, conditioning, critical SNR vs 0PA and PN -> `results/summary{,_prior_1,_combined}.md` |
+| `make_plots.py` | all plots and tables (§6) |
 
 ## 3. Runs
 
@@ -42,6 +46,10 @@ editable `few` install. `run_lm.py` and `fisher_at_best.py` stop if SuperKludge_
 | 713537–713541 (rel5_a … rel5_e) | LM, all 25 points, `full` arm | done, exit 0; **all 25 beat the 0PA overlap at full T, the ladder was never needed** |
 | 713791 (rel5_rs3) | idx3 reseeded from idx8's coefficients | **failed**: O −0.048 → 0.245 after 398 iterations (c_e ≈ 8e4, qS moved by 1.0); the `full` idx3 fit (O 0.999999976) stands |
 | 714132 (rel5_fisher) | Fisher at all 25 best fits + summary | done in 30 min, exit 0 |
+| 718292 (+ a Fisher job, `logs/pbs_fisher_prior_1.out`) | `prior_1` at idx2, 3, 6, 7, 8, 10, 13, 17, 20, then the Fisher at those fits | done; all 9 above the 0PA overlap (`results/prior_1/README.md`) |
+| – | `prior_1` at idx0, 1, 12, 14 | cancelled (made idx12 worse); kept in `results/prior_1_other_points/` |
+| 718497–718500 | `prior_2` at all 25 points (calibration test) | done; idx21 via `prior_2_ladder` (`results/prior_2/README.md`) |
+| 719304, 719305 | Fisher at the 25 prior_2 fits + summary; `check_model.py` with the shared code | done; check passed (identical to the first check) |
 
 ## 4. Results
 
@@ -146,30 +154,53 @@ REL5_1S matches the phases 3–9× better but the physical parameters drift more
 converge. REL5_1S2 (K term shifted too) is ill-conditioned (rate-fit coefficients ~600, −5800), dropped.
 REL5_1 stays the best tested form.
 
-### 5.3 Prior on the coefficients — not done
-Discussed; a Fisher + prior scan `Δθ = (Γ + P)⁻¹[⟨∂h|r⟩ + P(μ − θ)]` was proposed as a cheap first look.
-Not requested.
+### 5.3 Prior on the coefficients: prior_1, combined, prior_2
+`Q = chi2 + (c − mu)ᵀ F (c − mu)`, F = Σ_cc⁻¹ / k² ("all5", width k data σ in every coefficient direction), built once
+from the data Fisher at the start (`rel5_lm/prior.py`). r = |b_0PA| / |b| (r > 1 better than 0PA).
 
-## 6. Plots (`plots/`, scripts in `plot_codes/`)
+| | free | combined (free ×16, prior_1 ×9) | prior_2 (all 25) |
+|---|---|---|---|
+| prior | – | k = 0.1, centre = CPU free-fit coefficients, start = CPU free fit | k = 0.3, centre = CPU **at-injection** coefficients, start = free LM fit |
+| median r m1 / m2 / a / p0 / e0 | 9.6 / 0.28 / 7.1 / 12.7 / 1.26 | 10.2 / 1.83 / 7.1 / 16.1 / 2.94 | 17.9 / 1.51 / 13.7 / 18.2 / 4.22 |
+| all five r ≥ 1 | 7/25 | **15/25** | 11/25 |
+| median worst r | 0.25 | 1.52 | 0.93 |
 
-| file | content | script |
+* prior_1 is used only where the CPU free fit itself has all five r ≥ 1 (idx2, 3, 6, 7, 8, 10, 13, 17, 20); elsewhere
+  it made the fit worse (idx12). Details: `results/prior_1/README.md`, `results/summary_prior_1.md`,
+  `results/summary_combined.md`, `plots_combined/`, `plots_compare/`.
+* prior_2's centre uses the injection, so it is an upper bound, not a usable analysis. It fixes idx1, 8, 11, 14
+  (idx14 including the a = +0.9 spin) but loses m2 at most prior_1 points. Details: `results/prior_2/README.md`.
+* Not fixed by any prior: idx0, 5, 15, 21 (a ≤ −0.5, m2 / e0) and the a = +0.9 spin at idx4, 9.
+
+## 6. Plots (`python make_plots.py …`, code in `../rel5_lm/plots/`)
+
+| command | output |
+|---|---|
+| `make_plots.py` (`--case free`) | `plots/`: every per-case plot below for the free fits |
+| `make_plots.py --case combined` | `plots_combined/`: the same for free ×16 + prior_1 ×9; every cell is tagged free / prior_1, prior_1 cells outlined |
+| `make_plots.py --case prior_2` | `plots_prior_2/`: the same for prior_2 |
+| `make_plots.py --compare` | `plots_compare/`: free vs combined vs prior_2 side by side (`compare_cases.md`, r, σ, critical SNR, mismatch) |
+| `make_plots.py --arms` | `plots/tables/prior_arms.md`: per point r and 1 − O of 0PA, free, prior_1, prior_2 (no Fisher needed) |
+
+| file (per case) | content | module |
 |---|---|---|
-| `fit/mismatch.png` | 1 − O of all three templates; REL5_1 gain over 0PA and PN | `plot_fit_maps.py` |
-| `fit/coefficients.png` | the five fitted coefficients on the grid | `plot_fit_maps.py` |
-| `fit/r_factor.png` | worst / best per-parameter r and count of improved parameters, vs 0PA and PN (r defined as REL5/ref here) | `plot_fit_maps.py` |
-| `fit/r_table.png`, `tables/r_sigma.md` | **r = \|b_0PA\|/\|b_REL5\| per point and parameter**, and σ_REL5/σ_0PA | `r_sigma_table.py` |
-| `extra_dof/sigma_table.png` | σ_REL5/σ_0PA, every point × physical parameter | `r_sigma_table.py` |
-| `fit/overall_r.png`, `tables/overall_r.md` | one overall r per point (geometric mean and 0PA-Fisher metric; inverse convention, REL5/0PA) | `overall_r.py` |
-| `critical_snr/snr_crit_{nD,1D}_{90,99}CL.png` | ρ_crit of the three templates and the REL5_1 ratios | `plot_critical_snr.py` |
-| `extra_dof/sigma_bias.png`, `summary.png`, `conditioning.png` | σ growth vs bias reduction for PN (+2) and REL5_1 (+5); condition numbers and correlations | `plot_extra_dof.py` |
-| `bias_1D/violin_grid.png`, `per_param/`, `zoom/` | half-violins, 0PA left, REL5_1 right; `zoom/` keeps the bias bars visible under the wide REL5_1 σ | `plot_violins.py` |
-| `tables/comparison.md` | per point: 1 − O, ρ_crit 90/99 %, worst 1D b/σ, intrinsic biases, all three templates | `make_table.py` |
+| `fit/mismatch.png` | 1 − O of all three templates; REL5_1 gain over 0PA and PN | `fit_maps` |
+| `fit/coefficients.png` | the five fitted coefficients on the grid | `fit_maps` |
+| `fit/r_factor.png` | worst / best per-parameter r and count of improved parameters, vs 0PA and PN | `fit_maps` |
+| `fit/r_table.png`, `tables/r_sigma.md` | **r = \|b_0PA\|/\|b_REL5\| per point and parameter**, and σ_REL5/σ_0PA | `r_sigma_table` |
+| `extra_dof/sigma_table.png` | σ_REL5/σ_0PA, every point × physical parameter | `r_sigma_table` |
+| `fit/overall_r.png`, `tables/overall_r.md` | one overall r per point (geometric mean and 0PA-Fisher metric) | `overall_r` |
+| `critical_snr/snr_crit_{nD,1D}_{90,99}CL.png` | ρ_crit of the three templates and the REL5_1 ratios | `critical_snr` |
+| `extra_dof/sigma_bias.png`, `summary.png`, `conditioning.png` | σ growth vs bias reduction for PN (+2) and REL5_1 (+5); condition numbers and correlations | `extra_dof` |
+| `bias_1D/violin_grid.png`, `per_param/`, `zoom/` | half-violins, 0PA left, REL5_1 right; `zoom/` keeps the bias bars visible under the wide REL5_1 σ | `violins` |
+| `tables/comparison.md` | per point: 1 − O, ρ_crit 90/99 %, worst 1D b/σ, intrinsic biases, all three templates | `comparison_table` |
 
-Python for the plots: `/home/svu/e1583490/bias_inference_emri/.venv/bin/python` (needs scipy).
+All r use r = |b_0PA| / |b| (r > 1 better than 0PA). Python: `/home/svu/e1583490/bias_inference_emri/.venv/bin/python`.
 
 ## 7. Open
 
 1. Re-climb idx16 (and idx12, 18) from their current fits with a tighter rel_tol.
 2. idx3 / idx13 alternative solution: still the only cells where REL5_1 is worse than 0PA in m1.
-3. Reduce the degeneracy (c_Omphi ≈ c_Omr; c_p ↔ mass ratio) — e.g. tie c_Omphi = c_Omr, or a prior.
-4. The `fit/overall_r` products use the inverse r convention; the agreed r is the one in `r_table`.
+3. Reduce the degeneracy (c_Omphi ≈ c_Omr; c_p ↔ mass ratio) — e.g. tie c_Omphi = c_Omr. A prior (§5.3) helps
+   only where its centre is good; a centre that does not use the injection is still missing.
+4. The a = +0.9 spin bias (idx4, 9) and a ≤ −0.5 m2 bias (idx0, 5, 15, 21) are not fixed by any form or prior tried.

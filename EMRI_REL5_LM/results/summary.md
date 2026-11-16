@@ -1,4 +1,4 @@
-# 0PA + REL5_1 deviation, LM from the injection with phase-fitted coefficients
+# 0PA + REL5_1 deviation, case free (arms full, ladder)
 
 X += eta X_0PA (c_X v + K v^4),  v = p^-1/2,  X = pdot, edot, Omega_phi, Omega_r
 
