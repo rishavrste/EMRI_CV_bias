@@ -24,7 +24,8 @@ from scipy.optimize import least_squares
 
 import forms_v3 as V
 
-FORMS = ("0PA", "B", "REL5_1", "REL5_1S", "REL5_1S2", "REL5_3", "REL6", "REL5_2v", "REL8_1", "REL5_4_new")
+FORMS = ("0PA", "B", "REL5_1", "REL5_1S", "REL5_1S2", "REL5_3", "REL6", "REL5_2v", "REL8_1", "REL5_4_new",
+         "LEAD5_3", "LEAD6_3", "LEAD8_3")
 PHYS_FREE = ["m1", "m2", "a", "p0", "e0", "Phi_phi0", "Phi_r0"]   # physical parameters freed in the "free" stage
 N_T = 400                          # number of comparison times (residual length = 2 N_T: Phi_phi and Phi_r)
 T_FRACTION = 0.99                  # compare up to this fraction of the signal's end (keeps clear of the plunge)

@@ -23,6 +23,14 @@ X = pdot, edot, Omega_phi, Omega_r, and S_X is either the leading 1PA shape ("le
     REL5_4_new (5) 0pa: pdot c_p v + K_F v^4, edot c_e v + K_F v^4,   REL8_1 at a = +0.9 gave k_p ~ 80 against
                         Omega_phi, Omega_r c_Om v + K_Om v^4        k_Omega ~ 40-50 and c_Omphi ~ c_Omr: one v^4
                                                                 coefficient for the fluxes, one for the frequencies
+    LEAD5_3  (5) lead : C + D_X v^3                             leading shape, one shared amplitude C and a relative-v^3
+                                                                (1.5PN) coefficient per rate. At a = +0.9 the 1PA / 0PA
+                                                                ratio changes sign and rises steeply near plunge, each
+                                                                rate differently; a rate-level screen (2026-11-16)
+                                                                had only the per-rate v^3 forms keep the spin unbiased
+    LEAD6_3  (6) lead : (C_F, C_Om) + D_X v^3                   the same with one amplitude for the fluxes, one for the
+                                                                frequencies
+    LEAD8_3  (8) lead : C_X + D_X v^3                           the same with an amplitude per rate (upper bound of the family)
     SVDf{f}_{K}  lead : sum_j C_j b_jX(v)                       option 3: basis from SK 1PA cubics whose four PN-order
                                                                 terms are each scaled by an independent U(1-f, 1+f);
                                                                 f = 0 is the check_models SVD basis
@@ -171,6 +179,10 @@ def make_forms(bases):
                             unit(2, lambda v: v ** 3), every(lambda v: v ** 4)]),
         "REL5_4_new": ("0pa", [unit(0, lambda v: v), unit(1, lambda v: v), channels((2, 3), lambda v: v),
                                channels((0, 1), lambda v: v ** 4), channels((2, 3), lambda v: v ** 4)]),
+        # coefficient order: LEAD5_3 (C, D_p, D_e, D_Omphi, D_Omr); LEAD6_3 (C_F, C_Om, D_p, ...); LEAD8_3 (C_X, D_X)
+        "LEAD5_3": ("lead", [every(one)] + [unit(k, lambda v: v ** 3) for k in range(4)]),
+        "LEAD6_3": ("lead", [channels((0, 1), one), channels((2, 3), one)] + [unit(k, lambda v: v ** 3) for k in range(4)]),
+        "LEAD8_3": ("lead", [unit(k, one) for k in range(4)] + [unit(k, lambda v: v ** 3) for k in range(4)]),
     }
     for f, beta in bases.items():
         for K in K_SVD:

@@ -26,6 +26,7 @@ S_X is either the template's own 0PA rate ("0pa", relative forms) or the leading
 | REL6 | 6 | REL5_1 + k3 v^3 in both Ω | |
 | REL5_2v | 5 | as REL5_3, k3 in Ω_φ only | |
 | REL5_4_new | 5 | c_p v + K_F v^4, c_e v + K_F v^4, c_Ω v + K_Ω v^4 | one v^4 for the fluxes, one for the frequencies |
+| LEAD5_3 / LEAD6_3 / LEAD8_3 | 5 / 6 / 8 | lead shape: C + D_X v^3 / (C_F, C_Ω) + D_X v^3 / C_X + D_X v^3 | leading shape with a relative-v^3 coefficient per rate (a = +0.9 study, 2026-11-16) |
 | SVDf{f}_{K} | K | Σ_j C_j b_jX(v) | option 3, SVD basis of perturbed SK 1PA cubics |
 
 Forms with more than five coefficients pass the extras through `SlotFlux.EXTRA` (flux.py has five slots).
@@ -67,6 +68,7 @@ the injection (directions u1, w_m2 as in IMRI_REL5_LM, width k), centred on the 
 | REL5_3, REL6, REL5_2v, REL8_1 | IMRI idx0, 3, 4, 8, 9, 14, 19, 24 | none fixes the a = +0.9 spin bias; REL8_1 lowers the a = +0.9 residual 3–10× but spin r stays 0.22–0.49 |
 | REL5_4_new | IMRI 25 | all five r ≥ 1 at 11/25 (REL5_1: 15/25); worse residual than REL5_1 at 8 points = optimizer, not form |
 | prior fits (u1, u1+w_m2; k = 1, 0.1, 0.01) | EMRI idx0, 4, 16, 19 | helps only idx16; no effect on the a = +0.9 spin (idx4) or p0 (idx19) |
+| LEAD5_3, LEAD6_3, LEAD8_3 (jobs 720070, 720071) | EMRI and IMRI idx0, 3, 7, 12 + the a = +0.9 points 4, 9, 14, 19, 24 | all five r ≥ 1: LEAD8_3 **17/18** (fails IMRI idx9 spin, 0.72), REL5_1 10/18, LEAD6_3 10/18, LEAD5_3 8/18. IMRI a = +0.9: LEAD8_3 4/5, REL5_1 0/5. Only the 8-coefficient form helps; CPU proxy only, no GPU fit |
 
 The REL5_1 CPU fits are read by `EMRI_REL5_LM` / `IMRI_REL5_LM` (`config.CPU_FIT`): prior_1 starts and centres on
 the "free" block, prior_2 (EMRI) centres on the "at_injection" block.
