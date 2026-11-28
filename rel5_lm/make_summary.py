@@ -22,8 +22,11 @@ INTRINSIC = ["m1", "m2", "a", "p0", "e0"]
 SNR0 = 20.0
 CLS = (0.90, 0.99)
 OLD_FISHERS = C.OLD_FISHERS
-PAIRS = (("c_p", "m1"), ("c_p", "m2"), ("c_p", "p0"), ("K", "m1"), ("K", "c_p"), ("c_e", "e0"),
-         ("c_Omphi", "c_Omr"))
+FORM = getattr(C, "FORM_NAME", "REL5_1")             # the deviation form in the text (config.FORM_NAME)
+FORM_EQ = getattr(C, "FORM_EQ", "X += η X_0PA (c_X v + K v⁴),  v = p^-1/2")   # its equation (config.FORM_EQ)
+# correlations listed in the conditioning table: config.CORR_PAIRS, default the REL5_1 ones
+PAIRS = tuple(getattr(C, "CORR_PAIRS", (("c_p", "m1"), ("c_p", "m2"), ("c_p", "p0"), ("K", "m1"), ("K", "c_p"),
+                                        ("c_e", "e0"), ("c_Omphi", "c_Omr"))))
 
 
 # --- loading --------------------------------------------------------------------
@@ -118,13 +121,13 @@ def full_vectors(point, d):
 
 def main():
     points = [p for p in C.POINTS if fisher_path(p).exists()]
-    out = [f"# 0PA + REL5_1 deviation, case {CASE} ({case_note(CASE)})", "",
-           "X += eta X_0PA (c_X v + K v^4),  v = p^-1/2,  X = pdot, edot, Omega_phi, Omega_r", "",
+    out = [f"# 0PA + {FORM} deviation, case {CASE} ({case_note(CASE)})", "",
+           f"{FORM_EQ},  X = pdot, edot, Omega_phi, Omega_r", "",
            "## Fits", "",
            "| point | arm | overlap | 1 - O | gain vs 0PA | gain vs PN | " + " | ".join(C.DEV_SLOTS) + " |",
            "|---|---|---|---|---|---|" + "---|" * len(C.DEV_SLOTS)]
     out += [fit_rows(p, new_fit(p)) for p in points]
-    out += ["", "## Conditioning of the 14-parameter Fisher (Jacobi-rescaled)", "",
+    out += ["", f"## Conditioning of the {len(C.FIT_PARAMS)}-parameter Fisher (Jacobi-rescaled)", "",
             "| point | cond | " + " | ".join(f"corr {a}-{b}" for a, b in PAIRS) + " |",
             "|---|---|" + "---|" * len(PAIRS)]
     out += [cond_rows(p, new_fit(p)) for p in points]
@@ -134,7 +137,7 @@ def main():
             "|---|---|---|---|---|---|---|"]
     for p in points:
         out += [snr_row(f"idx{p} {lab}", d) for lab, d in comparison_fits(p)]
-        out.append(snr_row(f"idx{p} 0PA+REL5_1", new_fit(p), doubled=True))
+        out.append(snr_row(f"idx{p} 0PA+{FORM}", new_fit(p), doubled=True))
     out += ["", "## Best-fit vectors", "", "```"] + [full_vectors(p, new_fit(p)) for p in points] + ["```"]
     text = "\n".join(out) + "\n"
     (C.OUT_ROOT / f"summary{case_suffix(CASE)}.md").write_text(text)

@@ -1,90 +1,104 @@
-"""Gaussian prior on the five REL5_1 coefficients, for lm.lm_climb(prior=...).
+"""Gaussian prior on the deviation coefficients (config.DEV_SLOTS), for lm.lm_climb(prior=...).
 
-The LM objective with a prior is  Q = chi2 + (theta - mu)^T F (theta - mu),  F non-zero on the coefficients only.
-F is built once, from the data Fisher G at the start of an arm, and held fixed:
+With a prior the LM minimises
 
-    Sigma    = G^-1 (Jacobi-rescaled inverse), Sigma_cc its coefficient block (physical parameters marginalised)
-    D        = diag(Sigma_cc)^1/2,  R = D^-1 Sigma_cc D^-1 (correlation), (lam_max, u) its largest eigenpair
-    directions a prior can constrain, as raw-coefficient vectors v (the constrained quantity is v^T (c - mu)):
-        "u1"   = u / D                          the flattest coefficient direction
-        "w_m2" = Sigma_cc^-1 Sigma_c,m2         the combination m2 regresses on
-    per direction  F_cc += v v^T / (k^2 v^T Sigma_cc v)      (width k data sigmas along v)
-    "all5"         F_cc += Sigma_cc^-1 / k^2                  (width k data sigmas in every direction)
+    Q = chi2 + (theta - mu)^T F (theta - mu)
 
-mu is the start theta with its coefficients replaced by the centre mu_c (F does not touch the physical block).
-The arm settings (k, directions, centre, start) are the grid config's PRIOR_* dicts.
+F is zero outside the coefficient block. It is built once, from the data Fisher G at the start of an arm, and then
+held fixed for every step and every rung of that arm.
+
+How F is built
+--------------
+    Sigma     = G^-1 (rescaled inverse); Sigma_cc = its coefficient block, i.e. the coefficient covariance with the
+                physical parameters marginalised
+    D         = sqrt(diag Sigma_cc), the data sigma of each coefficient
+    R         = D^-1 Sigma_cc D^-1, the correlation matrix, with eigenpairs (lam_j, u_j); lam_1 the largest
+
+The directions a prior can constrain, each as a raw-coefficient vector v (the constrained quantity is v.(c - mu)):
+
+    "u1", "u2", ...      v = u_j / D                   the j-th flattest coefficient direction (u1 the flattest)
+    "w_m2", "w_a", ...   v = Sigma_cc^-1 Sigma_c,X     the coefficient combination the physical parameter X
+                                                       regresses on (moving it drags X along)
+
+and the F_cc each adds, for a width of k data sigmas:
+
+    one direction v      F_cc += v v^T / (k^2 v^T Sigma_cc v)    k data sigmas along v only
+    "all" ("all5")       F_cc += Sigma_cc^-1 / k^2               k data sigmas in every direction
+
+mu is the start theta with its coefficients replaced by the centre mu_c. Its physical entries do not matter, since F
+is zero there. The arm settings (k, directions, centre, start) are the grid config's PRIOR_* dicts.
 """
 import numpy as np
 
 import config as C
 from .lm import fisher_and_gradient
 
+ALL = ("all", "all5")                     # the every-direction prior ("all5" is its REL5_1 name)
 
-# --- Fisher algebra ---------------------------------------------------------------
+
 def covariance(G):
-    """G^-1, inverted in Jacobi-rescaled coordinates."""
+    """G^-1, inverted after scaling G to a unit diagonal (G spans many orders of magnitude)."""
     d = np.sqrt(np.abs(np.diag(G)))
     return np.linalg.inv(G / np.outer(d, d)) / np.outer(d, d)
 
 
 def coeff_index(names):
-    """Positions of c_p, c_e, c_Omphi, c_Omr, K in the parameter vector."""
+    """Positions of the deviation coefficients (config.DEV_SLOTS) in the parameter vector."""
     return [names.index(n) for n in C.DEV_SLOTS]
 
 
-def flattest_direction(S_cc):
-    """D, the correlation eigenvalues and the largest eigenvector u of the coefficient block."""
-    D = np.sqrt(np.diag(S_cc))                                # data sigma of each coefficient
-    evals, evecs = np.linalg.eigh(S_cc / np.outer(D, D))      # correlation matrix; eigh sorts ascending
-    return D, evals, evecs[:, -1]                             # largest eigenvalue = least constrained combination
-
-
-def directions(S, names, u, D):
-    """The rank-1 directions, as raw-coefficient vectors v."""
-    ic = coeff_index(names)
-    S_cc = S[np.ix_(ic, ic)]
-    # u1: u back in raw coefficient units; w_m2: regression of m2 on the coefficients, so v.c is the combination
-    # whose movement drags m2 along
-    return {"u1": u / D, "w_m2": np.linalg.solve(S_cc, S[ic, names.index("m2")])}
-
-
-def coefficient_prior(S_cc, V, dirs, width):
-    """F_cc (5 x 5) for the direction set dirs at width k."""
-    F_cc = np.zeros_like(S_cc)
-    for d in dirs:
-        if d == "all5":
-            # the data's own coefficient information, scaled up by 1/k^2: in every direction the prior sigma is
-            # k times the data sigma (k = 0.1 -> prior 100x more informative than the data)
-            F_cc += np.linalg.inv(S_cc) / width ** 2
-        else:
-            # rank one: only the combination v.c is constrained, to k times its data sigma sqrt(v^T S_cc v)
-            v = V[d]
-            F_cc += np.outer(v, v) / (width ** 2 * float(v @ S_cc @ v))
-    return F_cc
+def correlation_modes(S_cc):
+    """D, and the eigenvalues and eigenvectors (columns) of the coefficient correlation matrix, ascending.
+    The last one (largest eigenvalue) is the least constrained combination."""
+    D = np.sqrt(np.diag(S_cc))
+    evals, evecs = np.linalg.eigh(S_cc / np.outer(D, D))
+    return D, evals, evecs
 
 
 def prior_from_fisher(G, names, theta, width, dirs, mu_c=None):
-    """The prior dict (F n x n, mu n) and its diagnostics, from the data Fisher G at theta."""
+    """The prior dict (F n x n, mu n, and diagnostics) from the data Fisher G at theta.
+    width = k, dirs = the directions (see the module docstring), mu_c = the centre of the coefficients."""
     ic = coeff_index(names)
-    S = covariance(G)                         # full covariance (14 x 14)
-    S_cc = S[np.ix_(ic, ic)]                  # its coefficient block = coefficient covariance, physical marginalised
-    D, evals, u = flattest_direction(S_cc)
-    V = directions(S, names, u, D)
-    F = np.zeros_like(G)                      # n x n, zero outside the coefficient block
-    F[np.ix_(ic, ic)] = coefficient_prior(S_cc, V, dirs, width)
-    mu = np.array(theta, dtype=float)         # physical entries of mu do not matter (F is zero there)
+    S = covariance(G)                         # full covariance
+    S_cc = S[np.ix_(ic, ic)]                  # coefficient block = coefficient covariance, physical marginalised
+    D, evals, evecs = correlation_modes(S_cc)
+
+    # The rank-1 directions as raw-coefficient vectors v
+    V = {}
+    for d in dirs:
+        if d in ALL:
+            continue
+        if d.startswith("u"):                 # "u{j}": j-th flattest mode, back in raw coefficient units
+            V[d] = evecs[:, -int(d[1:])] / D
+        else:                                 # "w_{X}": regression of the physical parameter X on the coefficients
+            V[d] = np.linalg.solve(S_cc, S[ic, names.index(d[2:])])
+
+    # The coefficient block of F
+    F_cc = np.zeros_like(S_cc)
+    for d in dirs:
+        if d in ALL:
+            # the data's own coefficient information scaled by 1/k^2: in every direction the prior sigma is k times
+            # the data sigma (k = 0.1 -> the prior is 100x more informative than the data)
+            F_cc += np.linalg.inv(S_cc) / width ** 2
+        else:
+            # rank one: only v.c is constrained, to k times its data sigma sqrt(v^T Sigma_cc v)
+            v = V[d]
+            F_cc += np.outer(v, v) / (width ** 2 * float(v @ S_cc @ v))
+    F = np.zeros_like(G)
+    F[np.ix_(ic, ic)] = F_cc
+
+    mu = np.array(theta, dtype=float)
     if mu_c is not None:
         mu[ic] = mu_c                         # the prior centre of the coefficients
-    return dict(F=F, mu=mu, u=u, lam_max=float(evals[-1]), width=width, dirs=list(dirs),
+    return dict(F=F, mu=mu, u=evecs[:, -1], lam_max=float(evals[-1]), width=width, dirs=list(dirs),
                 directions={d: V[d].tolist() for d in dirs if d in V}, corr_evals=evals, sigma_c=D, G_start=G)
 
 
-# --- at a grid point ----------------------------------------------------------------
 def build_prior(P, theta, width, dirs, mu_c=None, free_coeffs=None):
-    """The prior at theta (model.build_point dict P): data Fisher from SEF at theta, then prior_from_fisher.
-    free_coeffs: the earlier unconstrained fit's coefficients, for the drift diagnostic (optional)."""
+    """The prior at theta (P is the model.build_point dict): the data Fisher from SEF at theta, then
+    prior_from_fisher. free_coeffs: the unconstrained fit's coefficients, only for the drift diagnostic."""
     dH, _ = P["derivs"](theta, None)                          # SEF derivatives at the start (fresh step search)
-    G, _ = fisher_and_gradient(P, dH, P["residual"](P["make_h"](theta)))   # data Fisher; the gradient is unused
+    G, _ = fisher_and_gradient(P, dH, P["residual"](P["make_h"](theta)))   # the gradient is not needed
     prior = prior_from_fisher(G, P["names"], theta, width, dirs, mu_c)
     ic = coeff_index(P["names"])
     print(f"[prior] width k = {width:g} data sigma along {', '.join(dirs)}; correlation eigenvalues "
@@ -97,8 +111,8 @@ def build_prior(P, theta, width, dirs, mu_c=None, free_coeffs=None):
 
 
 def drift(free_coeffs, mu_c, u, lam, D):
-    """How far the unconstrained fit's coefficients sit from the prior centre, in correlation units: the share of
-    |D^-1 dc|^2 along u and the offset along u in data sigmas. None without a free fit."""
+    """Where the unconstrained fit's coefficients sit relative to the prior centre, in correlation units:
+    the share of |D^-1 dc|^2 along u, and the offset along u in data sigmas. None without a free fit."""
     if free_coeffs is None:
         return None
     dc = (np.asarray(free_coeffs) - np.asarray(mu_c)) / D
@@ -110,12 +124,11 @@ def drift(free_coeffs, mu_c, u, lam, D):
     return out
 
 
-# --- JSON ------------------------------------------------------------------------------
 def to_record(prior):
     """JSON-safe copy of the prior dict (arrays -> lists), stored as "prior" in each lm_*.json."""
     return {k: np.asarray(v).tolist() if isinstance(v, np.ndarray) else v for k, v in prior.items()}
 
 
 def from_record(rec):
-    """The (F, mu) the climb needs, back from a stored record: later rungs of an arm reuse the same F."""
+    """The (F, mu) the climb needs, back from a stored record: the later rungs of an arm reuse the same F."""
     return dict(F=np.array(rec["F"]), mu=np.array(rec["mu"]))

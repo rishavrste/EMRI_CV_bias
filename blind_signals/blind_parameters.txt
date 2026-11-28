@@ -1,0 +1,105 @@
+TRUE PARAMETERS OF THE BLIND EMRI SIGNALS  (do not copy into the inbox)
+files: /home/svu/e1583490/emri_search_integration/blind/inbox/blind_*.npz  (t, h = signal + noise, dt; nothing else)
+signal: h+ in the SSB frame, no LISA response, 0PA SuperKludge (1PA, 2PA, deviation, environment off), SuperKludge_r @ rel_4
+dt = 10.0 s, SNR 50 with LISASens and f > 1e-05 Hz; stationary Gaussian noise from the same PSD, band-limited to f > that
+a < 0 is retrograde (xI0 = +1); frequencies use M = m1 + m2; made by make_blind_signals.py, SOURCE_SEED 618033988
+
+blind_1.npz
+  T [yr, start to plunge]          1
+  plunge [s]                       31558149.7636
+  m1 [Msun]                        1166187.50012
+  m2 [Msun]                        10.0536295654
+  a                                0.646240051079
+  p0                               7.28253986864
+  e0                               0.61833902486
+  xI0                              1
+  dist [Gpc]                       2.35080499263
+  qS                               1.69455133275
+  phiS                             0.5396631249
+  qK                               1.52208071479
+  phiK                             3.93517013794
+  Phi_phi0                         3.8368971415
+  Phi_theta0                       1.00817040925
+  Phi_r0                           5.36646173241
+  e at plunge                      0.313414932442
+  f_phi start, plunge [Hz]         8.0103866657e-04, 3.2827438055e-03
+  f_r start, plunge [Hz]           5.0688978206e-04, 6.9305403218e-04
+  SNR of h+ (optimal)              50
+  matched-filter SNR with noise    51.9146417346
+  samples                          3155815
+  noise seed                       424893638
+
+blind_2.npz
+  T [yr, start to plunge]          4
+  plunge [s]                       126232599.054
+  m1 [Msun]                        828994.83156
+  m2 [Msun]                        11.8734280742
+  a                                -0.452838106247
+  p0                               14.255048418
+  e0                               0.155066738337
+  xI0                              1
+  dist [Gpc]                       0.56653855173
+  qS                               0.515135956933
+  phiS                             0.404879575661
+  qK                               1.56739924955
+  phiK                             4.32970134229
+  Phi_phi0                         1.3475065626
+  Phi_theta0                       5.03879368914
+  Phi_r0                           4.69492137228
+  e at plunge                      0.0889117895977
+  f_phi start, plunge [Hz]         7.0984162736e-04, 1.9240063761e-03
+  f_r start, plunge [Hz]           5.0610706582e-04, 3.1168765497e-04
+  SNR of h+ (optimal)              50
+  matched-filter SNR with noise    48.5283391194
+  samples                          12623261
+  noise seed                       563448098
+
+blind_3.npz
+  T [yr, start to plunge]          3
+  plunge [s]                       94674449.2907
+  m1 [Msun]                        895352.500559
+  m2 [Msun]                        9.72089020936
+  a                                0.362598321237
+  p0                               11.0523360886
+  e0                               0.288274594408
+  xI0                              1
+  dist [Gpc]                       1.90984166748
+  qS                               1.00008697425
+  phiS                             4.44349737507
+  qK                               1.86852063438
+  phiK                             0.667359266148
+  Phi_phi0                         0.704731742687
+  Phi_theta0                       1.16970858309
+  Phi_r0                           6.18379472678
+  e at plunge                      0.115342405611
+  f_phi start, plunge [Hz]         8.7749130298e-04, 3.2340216681e-03
+  f_r start, plunge [Hz]           6.3957801013e-04, 5.5146381648e-04
+  SNR of h+ (optimal)              50
+  matched-filter SNR with noise    50.6108517615
+  samples                          9467445
+  noise seed                       658410033
+
+blind_4.npz
+  T [yr, start to plunge]          2
+  plunge [s]                       63116299.5271
+  m1 [Msun]                        908129.475888
+  m2 [Msun]                        11.5208878024
+  a                                -0.185593698367
+  p0                               11.6474050319
+  e0                               0.460491725793
+  xI0                              1
+  dist [Gpc]                       0.763131720952
+  qS                               2.15844395475
+  phiS                             2.54386302016
+  qK                               1.79692004628
+  phiK                             0.342098714536
+  Phi_phi0                         5.66628520485
+  Phi_theta0                       3.84048340904
+  Phi_r0                           0.679798033844
+  e at plunge                      0.283642537721
+  f_phi start, plunge [Hz]         6.8662249488e-04, 1.9649776735e-03
+  f_r start, plunge [Hz]           4.5593343824e-04, 4.4004447834e-04
+  SNR of h+ (optimal)              50
+  matched-filter SNR with noise    48.5270633359
+  samples                          6311631
+  noise seed                       988330057

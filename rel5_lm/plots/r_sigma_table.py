@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import Normalize, TwoSlopeNorm
 
-from .common import DIV, LABEL, PRIOR_NOTE, PRIOR_POINTS, SEQ, SURFACE, TEXT, TEXT_2, ink_on, out_file, fit_tag, save
+from .common import DIV, FITS_NOTE, FORM, LABEL, headline, PRIOR_NOTE, PRIOR_POINTS, SEQ, SURFACE, TEXT, TEXT_2, ink_on, out_file, fit_tag, save
 from .data import PHYS, load_points
 
 
@@ -35,7 +35,7 @@ def row_label(p):
     return f"idx{p['idx']}  a={p['a']:+.1f} e0={p['e0']:.1f}" + (f"  [{tag}]" if tag else "")
 
 
-def table_figure(pts, M, cmap, norm, title, cbar):
+def table_figure(pts, M, cmap, norm, title, cbar, notes=()):
     fig, ax = plt.subplots(figsize=(12, 13), layout="constrained", facecolor=SURFACE)
     im = ax.imshow(np.log10(M), cmap=cmap, norm=norm, aspect="auto")
     for (i, j), v in np.ndenumerate(M):
@@ -51,7 +51,7 @@ def table_figure(pts, M, cmap, norm, title, cbar):
     ax.set_yticks(np.arange(-0.5, len(pts)), minor=True)
     ax.grid(which="minor", color=SURFACE, linewidth=1.5)
     ax.tick_params(which="minor", length=0)
-    ax.set_title(title, color=TEXT, fontsize=11, loc="left")
+    headline(fig, title, *notes, FITS_NOTE)
     cb = fig.colorbar(im, ax=ax, fraction=0.03, pad=0.02)
     cb.set_label(cbar, color=TEXT_2)
     cb.outline.set_visible(False)
@@ -75,15 +75,25 @@ def main():
     R, S = matrix(pts, r_factor), matrix(pts, sigma_growth)
     lim = np.abs(np.log10(R)).max()
     save(table_figure(pts, R, DIV.reversed(), TwoSlopeNorm(0.0, -lim, lim),
-                      "r = |θ_0PA − θ_inj| / |θ_REL5 − θ_inj|   (r > 1, blue: REL5_1 closer to the injection)",
-                      "log10 r"), "fit", "r_table.png")
+                      f"Per-parameter r of the {FORM} fit against the 0PA fit, every grid point",
+                      "log10 r  (> 0, blue: closer than 0PA)",
+                      (f"r = |θ_0PA − θ_inj| / |θ_{FORM} − θ_inj| per physical parameter (columns), phases wrapped.",
+                       f"r > 1 (blue): the {FORM} best fit is closer to the injection than the 0PA best fit; < 1 (red): "
+                       "further.",
+                       "Rows: grid points, idx = 5 × e0 index + a index. Cells give r, colour log10 r.")),
+         "fit", "r_table.png")
     save(table_figure(pts, S, SEQ, Normalize(0, np.log10(S.max())),
-                      "σ_REL5 / σ_0PA  (marginal Fisher σ at SNR 20, coefficients marginalised)",
-                      "log10 σ ratio"), "extra_dof", "sigma_table.png")
+                      f"Fisher σ of the {FORM} template over that of 0PA, every grid point",
+                      "log10 σ ratio  (> 0: measured worse than with 0PA)",
+                      (f"σ_{FORM} / σ_0PA per physical parameter (columns): marginal Fisher σ of each template at its "
+                       "own best fit,",
+                       f"SNR 20, every other parameter marginalised (the {FORM} coefficients included).",
+                       "> 1: the extra coefficients make the parameter worse measured. Cells give the ratio, colour "
+                       "log10.")), "extra_dof", "sigma_table.png")
     text = "\n".join(
-        markdown(pts, R, "r = |θ_0PA − θ_inj| / |θ_REL5 − θ_inj|  (r > 1: REL5_1 closer)", "r > 1 (of 25)",
+        markdown(pts, R, f"r = |θ_0PA − θ_inj| / |θ_{FORM} − θ_inj|  (r > 1: {FORM} closer)", "r > 1 (of 25)",
                  lambda c: (c > 1).sum())
-        + [""] + markdown(pts, S, "σ_REL5 / σ_0PA  (marginal, SNR 20)", "σ ratio > 1 (of 25)",
+        + [""] + markdown(pts, S, f"σ_{FORM} / σ_0PA  (marginal, SNR 20)", "σ ratio > 1 (of 25)",
                           lambda c: (c > 1).sum())) + "\n"
     out = out_file("tables", "r_sigma.md")
     out.write_text(text)

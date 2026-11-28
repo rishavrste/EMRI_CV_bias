@@ -27,12 +27,13 @@ Folders stay where they were created; each has a README. Listed roughly in the o
 | [`EMRI_1PA_freq/`](EMRI_1PA_freq/README.md) | PN with a C_p-driven frequency term | finished |
 | [`consistency_check/`](consistency_check/README.md) | why the PN + frequency deviation does not lower the absolute bias | finished |
 | [`check_models/`](check_models/README.md) | CPU search for a better deviation (rate fits, SVD basis, PN orders) | finished |
-| [`EMRI_v_3/`](EMRI_v_3/README.md) | **CPU phase-fit proxy** for many deviation forms; defines REL5_1; CPU seeds and prior centres | active |
+| [`EMRI_v_3/`](EMRI_v_3/README.md) | **CPU phase-fit proxy** for many deviation forms (REL5_1, LEAD7_CO, ...); CPU seeds and prior centres | active |
 | [`rel5_lm/`](rel5_lm/README.md) | **shared GPU code** of the REL5_1 study: LM, prior, Fisher, summary, plots | active |
 | [`EMRI_REL5_LM/`](EMRI_REL5_LM/README.md) | 0PA + REL5_1 on the EMRI grid: free fits, prior_1, prior_2, Fisher, critical SNR | active |
 | [`IMRI_REL5_LM/`](IMRI_REL5_LM/README.md) | 0PA + REL5_1 on the IMRI grid: free fits, ladder, prior, prior_2, Fisher | active |
+| [`EMRI_LEAD7_LM/`](EMRI_LEAD7_LM/README.md), [`IMRI_LEAD7_LM/`](IMRI_LEAD7_LM/README.md) | 0PA + LEAD7_CO (leading shape, v^3 coefficient per rate; SuperKludge_r branch `LEAD7_CO`): prior LM fits at all 25 points per grid (held until the 25-point prior scan is read) | active |
 | `environmental_tests/`, `environemen_2_eccen/`, `harder_environmental/` | environmental-effect studies | not part of this reorganisation |
-| `EMRI_SVD_RUN/` | empty | – |
+| [`EMRI_SVD_RUN/`](EMRI_SVD_RUN/README.md) | deviation forms from an SVD of the SK 1PA (assumes the extra physics is known; not used): basis, rate and dephasing tests, check | finished |
 
 Top-level files: `main.py` / `pyproject.toml` (package stub of the `emri-cv-bias` project), `lm_markdown.md` (the LM
 equations as first written down), `IMRI_tail_combined.txt` (compiled IMRI-tail results of the `src/` runs).

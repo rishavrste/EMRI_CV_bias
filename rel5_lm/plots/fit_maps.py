@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import LogNorm, Normalize, SymLogNorm, TwoSlopeNorm
 
-from .common import BETTER, DIV, LABEL, SEQ, TITLE, heat, save
+from .common import BETTER, DIV, FITS_NOTE, FORM, FORM_EQ, LABEL, SEQ, TITLE, headline, heat, save
 from .data import DEV, PHYS, TAGS, grid, load_points
 
 INTRINSIC = PHYS[:5]
@@ -41,9 +41,14 @@ def mismatch_figure(pts):
         g = maps[ref] / maps["rel5"]
         lim = np.abs(np.log10(g)).max()
         heat(ax, fig, np.log10(g), np.vectorize(lambda v: f"{v:.3g}×")(g), BETTER,
-             TwoSlopeNorm(0.0, -lim, lim), f"REL5_1 gain over {TAGS[ref]}",
-             "log10 (1 − O_ref) / (1 − O_REL5)")
-    fig.suptitle(TITLE, x=0.01, ha="left")
+             TwoSlopeNorm(0.0, -lim, lim), f"{FORM} gain over {TAGS[ref]}",
+             f"log10 (1 − O_ref) / (1 − O_{FORM})")
+    headline(fig, f"{TITLE}: how well each template matches the signal",
+             "1 − O: mismatch between the 1PA signal and the template at its best fit (O = noise-weighted overlap "
+             "of the A + E channels, DC bin dropped). Smaller is a better match; one colour scale for the three maps.",
+             f"Gain = (1 − O_ref) / (1 − O_{FORM}), ref = 0PA or 0PA + PN: > 1 (blue) means {FORM} matches the "
+             "signal better than the reference, < 1 (red) worse.",
+             FITS_NOTE)
     return fig
 
 
@@ -53,8 +58,13 @@ def coefficient_figure(pts):
         g = grid(pts, lambda p, n=name: theta(p, n))
         lim = np.abs(g).max()
         heat(ax, fig, g, np.vectorize(lambda v: f"{v:+.3g}")(g), DIV,
-             SymLogNorm(1.0, vmin=-lim, vmax=lim), f"{LABEL[name]} (REL5_1 best fit)", LABEL[name])
-    fig.suptitle("REL5_1:  X += η X_0PA (c_X v + K v⁴),  v = p^-1/2", x=0.01, ha="left")
+             SymLogNorm(1.0, vmin=-lim, vmax=lim), f"{LABEL[name]} ({FORM} best fit)", LABEL[name])
+    headline(fig, f"{FORM} deviation coefficients at the best fit:  {FORM_EQ}",
+             "X runs over the four evolution equations (dp/dt, de/dt, Ω_φ, Ω_r); η = m1 m2 / (m1 + m2)²; X_0PA is the "
+             "template's own 0PA rate at the same (p, e).",
+             "The 1PA signal has no deviation (all coefficients 0 = GR), so each value is also that coefficient's bias. "
+             "Colour: symmetric log scale, red > 0, blue < 0, white = 0.",
+             FITS_NOTE)
     return fig
 
 
@@ -76,13 +86,19 @@ def r_figure(pts):
                       [-0.9, -0.5, 0.0, 0.5, 0.9].index(p["a"])] = LABEL[fn(rv, key=rv.get)]
             labels = np.vectorize(lambda v, n: f"{n}\n{v:.2g}")(r, names)
             heat(ax, fig, np.clip(np.log10(r), -R_LOG_LIM, R_LOG_LIM), labels, BETTER, norm,
-                 f"{word} r vs {TAGS[ref]}", "log10 r  (r > 1: REL5_1 closer)")
+                 f"{word} r vs {TAGS[ref]}", f"log10 r  (r > 1: {FORM} closer)")
         n9 = grid(pts, lambda p: sum(v > 1 for v in r_values(p, ref).values()))
         n5 = grid(pts, lambda p: sum(r_values(p, ref)[n] > 1 for n in INTRINSIC))
         labels = np.vectorize(lambda a, b: f"{int(b)}/5 int.\n{int(a)}/9 phys.")(n9, n5)
         heat(row[2], fig, n9, labels, SEQ, Normalize(0, 9),
-             f"parameters with smaller |bias| than {TAGS[ref]}", "count of 9")
-    fig.suptitle("r = |θ_ref − θ_inj| / |θ_REL5 − θ_inj|  (r > 1: REL5_1 closer; phases wrapped)", x=0.01, ha="left")
+             f"how many parameters have r > 1 vs {TAGS[ref]}", "number of the 9 physical with r > 1")
+    headline(fig, f"Per-parameter r: is the {FORM} best fit closer to the injection than the reference fit?",
+             f"r_i = |θ_ref,i − θ_inj,i| / |θ_{FORM},i − θ_inj,i| for each physical parameter i (m1, m2, a, p0, e0, qS, "
+             f"φS, Φφ0, Φr0; phases wrapped). r > 1 (blue): {FORM} closer to the injection; < 1 (red): further.",
+             "Left, worst r: the smallest r_i of the 9 and which parameter it is. Middle, best r: the largest r_i. "
+             "Right: how many r_i > 1, of the 5 intrinsic (int.: m1, m2, a, p0, e0) and of all 9 physical (phys.).",
+             "Top row: reference = 0PA fit; bottom row: reference = 0PA + PN fit. Colour: log10 r, clipped at ±2.",
+             FITS_NOTE)
     return fig
 
 

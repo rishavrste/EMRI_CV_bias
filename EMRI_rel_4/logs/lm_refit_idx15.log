@@ -1,0 +1,29 @@
+/home/svu/e1583490/packages_to_install/SuperKludge_r/src/few/__init__.py /home/svu/e1583490/packages_to_install/StableEMRIFisher/stableemrifisher/__init__.py
+SuperKludge_r branch: rel_4
+startup
+[EMRI] T=2.5 yr dt=10.0 s drop_dc=True use_gpu=True gen={'inspiral_kwargs': None, 'sum_kwargs': {'pad_output': True, 'odd_len': True, 'force_backend': 'cuda12x'}, 'mode_selector_kwargs': None, 'tdi_chan': 'AET'}
+[START refit lm T=2.5 free_fit idx15] O=0.999999991352 chi2=8.461973e-06 rho_s=19.999999
+waveform shape: (2, 7889537)
+Computing SNR for parameters: (999995.7744032671, 9.999246480890163, -0.900004647154795, 13.250477952288636, 0.40000554604644745, 1.0, 3.7425890067593537, 1.047194867807873, 0.7853919398330694, 0.6283185307179586, 0.5235987755982988, 0.09967123907415115, 0.2, 0.300247221232531, 0.95, False, False, False, True, 30.894178385747576, 31.716596541603533, 5.829989837658872, 6.4705894990580815)
+Waveform Generated. SNR: 19.99875683986618
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+Time taken to compute stable deltas is 42.958518505096436 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.150491714477539 seconds
+    LM refit lm T=2.5 free_fit idx15 it   0 lam=1.0e+00 ov=0.999999991352 chi2=8.461973e-06 rel=9.6e-05
+waveform shape: (2, 7889537)
+Computing SNR for parameters: (999995.7744030758, 9.999246480894515, -0.9000046471537211, 13.250477952287321, 0.4000055460460523, 1.0, 3.7425890067593537, 1.0471948334214973, 0.7853919319090757, 0.6283185307179586, 0.5235987755982988, 0.09967138137910805, 0.2, 0.3002472906203904, 0.95, False, False, False, True, 30.894178496134828, 31.716599242523536, 5.829990021834637, 6.470589695080142)
+Waveform Generated. SNR: 19.998756735274068
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 4.801731824874878 seconds
+    LM refit lm T=2.5 free_fit idx15 it   1 lam=1.0e+08 ov=0.999999991353 chi2=8.461161e-06 rel=0.0e+00
+[DONE refit lm T=2.5 free_fit idx15] O 0.999999991352 -> 0.999999991353  chi2 8.461973e-06 -> 8.461161e-06  iters=2 accepted=1 stop=lambda_exhausted  66.0 s
+theta_final = m1=999995.7744030758, m2=9.999246480894515, a=-0.9000046471537211, p0=13.250477952287321, e0=0.4000055460460523, qS=1.0471948334214973, phiS=0.7853919319090757, Phi_phi0=0.09967138137910805, Phi_r0=0.3002472906203904, c_p=30.894178496134828, c_e=31.716599242523536, c_Omphi=5.829990021834637, c_Omr=6.470589695080142
+bias        = m1=-4.2256, m2=-0.000753519, a=-4.64715e-06, p0=+2.92305e-05, e0=+5.54605e-06, qS=-2.71778e-06, phiS=-6.23149e-06, Phi_phi0=-0.000328619, Phi_r0=+0.000247291
+[refit idx15] O=0.999999991353 vs free fit 0.999999991352

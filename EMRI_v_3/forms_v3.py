@@ -1,48 +1,36 @@
-"""More general deviations than the SK-trained SVD basis: options 1, 2 and 3 (SuperKludge_r branch PN_v_3).
+"""Deviation forms for the 0PA template, and two quick CPU tests of them.
 
-Every form is linear in its parameters x_k:   X += eta * S_X(p, e) * sum_k x_k g_kX(v),   v = p^-1/2,
-(shifted forms, marked "v0", have g_kX(v, v0) with v0 = p0^-1/2 the start of the template's own track)
-X = pdot, edot, Omega_phi, Omega_r, and S_X is either the leading 1PA shape ("lead") or the template's own 0PA rate
-("0pa"). The 1PA rate it should absorb is eta * 1PA_X, so the expected x come from one weighted linear solve.
+What a deviation is
+-------------------
+The trajectory ODE integrates four rates, X = pdot, edot, Omega_phi, Omega_r. A deviation adds to each of them
 
-    B        (4) lead : C_X                                     reference (leading amplitudes only)
-    V3       (5) lead : C_X + K3 v^3                            option 2 = flux.py on PN_v_3 (run through flux.py itself)
-    REL5_0   (5) 0pa  : c_X + K v^3                             option 1 as first written (0PA-relative, v^0 and v^3)
-    REL5_1   (5) 0pa  : c_X v + K v^4                           option 1, PN-consistent: 1PA/0PA starts at relative v^1
-    REL8_1   (8) 0pa  : c_X v + k_X v^4                         option 1, slope per rate
-    REL5_1S  (5) 0pa  : c_X (v - v0) + K v^4                    REL5_1 with the c_X terms zero at the start of the
-                                                                track, v0 = p0^-1/2 of the template itself, so
-                                                                they cannot act as a constant rescaling (mass ratio)
-    REL5_1S2 (5) 0pa  : c_X (v - v0) + K (v^4 - v0^4)            the same with the K term shifted too
-    REL5_3   (5) 0pa  : pdot c_p v + K v^4, edot c_e v + K v^4,     shared c_Om (the fits give c_Omphi ~ c_Omr) and a
-                        Omega_phi, Omega_r c_Om v + k3 v^3 + K v^4   shared relative-v^3 frequency term k3 (Kerr spin
-                                                                enters the 0PA Omegas at relative v^3, with weights
-                                                                -1 and +3 and in the fluxes, so k3 is not a)
-    REL6     (6) 0pa  : REL5_1 + k3 v^3 in Omega_phi and Omega_r    k3 with the four c_X kept
-    REL5_2v  (5) 0pa  : as REL5_3 with k3 v^3 in Omega_phi only
-    REL5_4_new (5) 0pa: pdot c_p v + K_F v^4, edot c_e v + K_F v^4,   REL8_1 at a = +0.9 gave k_p ~ 80 against
-                        Omega_phi, Omega_r c_Om v + K_Om v^4        k_Omega ~ 40-50 and c_Omphi ~ c_Omr: one v^4
-                                                                coefficient for the fluxes, one for the frequencies
-    LEAD5_3  (5) lead : C + D_X v^3                             leading shape, one shared amplitude C and a relative-v^3
-                                                                (1.5PN) coefficient per rate. At a = +0.9 the 1PA / 0PA
-                                                                ratio changes sign and rises steeply near plunge, each
-                                                                rate differently; a rate-level screen (2026-11-16)
-                                                                had only the per-rate v^3 forms keep the spin unbiased
-    LEAD6_3  (6) lead : (C_F, C_Om) + D_X v^3                   the same with one amplitude for the fluxes, one for the
-                                                                frequencies
-    LEAD8_3  (8) lead : C_X + D_X v^3                           the same with an amplitude per rate (upper bound of the family)
-    SVDf{f}_{K}  lead : sum_j C_j b_jX(v)                       option 3: basis from SK 1PA cubics whose four PN-order
-                                                                terms are each scaled by an independent U(1-f, 1+f);
-                                                                f = 0 is the check_models SVD basis
+    X  +=  eta * S_X(p, e) * sum_k x_k g_kX(v),        v = p^(-1/2),   eta = m1 m2 / (m1 + m2)^2
 
---rates            : expected x at every grid track (check_models/results/track_*.npz), relative rms remainder of the
-                     four rates; also the singular values of each perturbed basis      -> results/rates.json
---dephase --grid --point : one trajectory per form at the injection with the expected x, 1PA - form phases
-                     (end and rms, as check_models/fit_forms.py)                       -> results/dephase_{grid}_idx{p}.json
+    S_X    the shape the correction is measured in:
+           "lead" = the leading PN shape of the rate (lead_shapes below)
+           "0pa"  = the template's own 0PA rate (so the correction is relative)
+    g_kX   simple functions of v (1, v, v^3, v^4, ...). Each one acts on some of the four rates.
+    x_k    the free coefficients of the form.
 
-A form is a tuple (kind, [g_0, g_1, ...][, "v0"]): kind = "lead" or "0pa" picks S_X; each g_k(v[, v0]) returns a
-(4, n) array, its value in the four channels (pdot, edot, Omega_phi, Omega_r). Used by phase_fit_v3.py: make_forms,
-design (g_kX at a v), fit (the expected coefficients = the seed of the CPU fit), lead_shapes, track_inputs.
+A "form" is the list of g_k (with its S). Example, REL4_1 (the rel_4 form):
+
+    X += eta * X_0PA * c_X * v       one coefficient per rate: c_p, c_e, c_Omphi, c_Omr
+
+Expected coefficients
+---------------------
+Every form is linear in x. So the x that best reproduce the SuperKludge 1PA correction along a track come from one
+weighted least-squares solve (fit below). These "expected" coefficients seed the phase fits of phase_fit_v3.py.
+
+Tests
+-----
+    python forms_v3.py --rates
+        expected coefficients and the part of the 1PA rate they leave unexplained, every grid track
+        -> results/rates.json
+    python forms_v3.py --dephase --grid EMRI --point 4
+        one trajectory per form at the injection, with the expected coefficients, against the 1PA phases
+        -> results/dephase_{grid}_idx{p}.json
+
+The learned (SVD) bases that used to live here are in ../EMRI_SVD_RUN.
 """
 import argparse
 import json
@@ -55,148 +43,131 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 CHECK = HERE.parent / "check_models"
 sys.path.insert(0, str(CHECK))
-from sk_orders import CHANNELS, order_terms          # noqa: E402  (exact split of each SK 1PA rate into PN orders)
+from sk_orders import CHANNELS                        # noqa: E402  (the SuperKludge 1PA functions)
 
 RES = HERE / "results"
 SUPERKLUDGE = Path("/home/svu/e1583490/packages_to_install/SuperKludge_r")
-BRANCH = "PN_v_3"
+# The fits switch flux.py's own deviation off and add the form's instead (phase_fit_v3.slot_flux). So any branch with
+# the PN_v_3 0PA and 1PA rates gives the same answer. LEAD7_CO differs from PN_v_3 only in its deviation: stored fits
+# recomputed on it agree to 10 digits (2026-11-16).
+BRANCHES = ("PN_v_3", "LEAD7_CO", "rel_4")
 CH = tuple(CHANNELS)                                   # pdot, edot, Omega_phi, Omega_r
-SLOTS = (0, 1, 3, 5)                                   # their places in the ODE rhs
-N_T = 400                                              # phase comparison grid
-
-# option 3: perturbed SVD training box (the check_models box) and noise levels
-TRAIN_A = np.linspace(-0.99, 0.99, 23)
-TRAIN_CHI2 = np.linspace(0.0, 1.0, 5)
-TRAIN_E = np.linspace(0.05, 0.5, 6)
-TRAIN_V = np.linspace(31 ** -0.5, 5 ** -0.5, 60)
-F_LEVELS = (0.0, 0.2, 0.5, 1.0)
-N_DRAW = 4                                             # perturbed copies per (a, chi2, e) for f > 0
-K_SVD = (3, 4, 5, 6)
-SEED = 1
+SLOTS = (0, 1, 3, 5)                                   # where those four sit in the ODE right-hand side
+N_T = 400                                              # comparison times along a trajectory
 
 
 def branch_check():
+    """Stop unless SuperKludge_r is on one of BRANCHES."""
     branch = subprocess.run(["git", "-C", str(SUPERKLUDGE), "branch", "--show-current"],
                             capture_output=True, text=True).stdout.strip()
     print(f"SuperKludge_r branch: {branch}", flush=True)
-    if branch != BRANCH:
-        raise SystemExit(f"SuperKludge_r is on {branch!r}, need {BRANCH!r}")
+    if branch not in BRANCHES:
+        raise SystemExit(f"SuperKludge_r is on {branch!r}, need one of {BRANCHES}")
 
 
-# --- rates ------------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------------------------------------
+# The rates: leading PN shapes, the 1PA functions, the template's 0PA rates. All shape (4, n).
+# ------------------------------------------------------------------------------------------------------------
 def lead_shapes(p, e):
-    """(4, n) leading 1PA shapes (as flux.py)."""
-    # pdot: (1-e^2)^1.5 (8 + 7e^2) / p^3.5   (the PN-deviation shape),  edot: e (1-e^2)^1.5 (304 + 121e^2) / p^4.5,
-    # Omega_phi, Omega_r: (1-e^2)^1.5 / p^2
+    """Leading PN shape of each rate:
+        pdot ~ (1-e^2)^1.5 (8 + 7e^2) / p^3.5
+        edot ~ e (1-e^2)^1.5 (304 + 121e^2) / p^4.5
+        Omega_phi, Omega_r ~ (1-e^2)^1.5 / p^2"""
     f = (1 - e * e) ** 1.5
-    return np.array([f * (8 + 7 * e * e) / p ** 3.5, e * f * (304 + 121 * e * e) / p ** 4.5, f / p ** 2, f / p ** 2])
+    return np.array([f * (8 + 7 * e * e) / p ** 3.5,
+                     e * f * (304 + 121 * e * e) / p ** 4.5,
+                     f / p ** 2,
+                     f / p ** 2])
 
 
 def rates_1pa(a, p, e, chi2):
-    """(4, n) SK 1PA functions (the rate added is eta times this)."""
+    """The SuperKludge 1PA functions X_1PA(a, p, e, chi2). The rate added at 1PA is eta times these."""
     return np.array([CHANNELS[ch][0](a, p, e, chi2) for ch in CH])
 
 
 def rates_0pa(m1, m2, a, chi2, p, e):
-    """(4, n) template 0PA rates from SuperKludgeFlux itself, in the units the deviation is added in."""
+    """The template's own 0PA rates at each (p, e), in the units the deviation is added in (the raw ODE rhs)."""
     from few.trajectory.ode.flux import SuperKludgeFlux
-    fl = SuperKludgeFlux()
-    fl.add_fixed_parameters(m1, m2, a, [chi2, 0, 0, 0, 0])            # 1PA off, deviation off: pure 0PA
-    # evaluate the rhs at each (p, e) of the track, equatorial (x = 1); keep pdot, edot, Omega_phi, Omega_r
-    out = np.array([fl(np.array([pi, ei, 1.0, 0.0, 0.0])).copy() for pi, ei in zip(p, e)])
-    return out[:, SLOTS].T
+    flux = SuperKludgeFlux()
+    flux.add_fixed_parameters(m1, m2, a, [chi2, 0, 0, 0, 0])          # 1PA off, deviation off
+    rhs = np.array([flux(np.array([pi, ei, 1.0, 0.0, 0.0])).copy() for pi, ei in zip(p, e)])
+    return rhs[:, SLOTS].T
 
 
-# --- option 3: perturbed SVD basis ------------------------------------------------------------
-def training_rows(f, rng):
-    """Rows of r_X(v) = 1PA_X / shape_X over the box; for f > 0 each PN-order term is scaled by U(1-f, 1+f)."""
-    p = TRAIN_V ** -2
-    rows = []
-    for a in TRAIN_A:
-        for chi2 in TRAIN_CHI2:
-            for e in TRAIN_E:
-                ee = np.full_like(p, e)
-                terms = np.array([order_terms(ch, a, p, ee, chi2) for ch in CH])      # (4 ch, 4 orders, nv)
-                sh = lead_shapes(p, ee)
-                for _ in range(1 if f == 0 else N_DRAW):
-                    scale = rng.uniform(1 - f, 1 + f, size=(4, 4, 1)) if f > 0 else 1.0
-                    rows.append(((terms * scale).sum(axis=1) / sh).ravel())
-    return np.array(rows)
-
-
-def build_basis(f):
-    """Cubic coefficients beta[j, channel, power] of the top singular vectors, and the normalised singular values."""
-    M = training_rows(f, np.random.default_rng(SEED))
-    nv = TRAIN_V.size
-    scale = np.array([np.sqrt(np.mean(M[:, k * nv:(k + 1) * nv] ** 2)) for k in range(4)])
-    _, sv, Vt = np.linalg.svd(M / np.repeat(scale, nv), full_matrices=False)
-    V3 = np.vander(TRAIN_V, 4, increasing=True)
-    beta = np.array([[np.linalg.lstsq(V3, Vt[j, k * nv:(k + 1) * nv] * scale[k], rcond=None)[0] for k in range(4)]
-                     for j in range(max(K_SVD))])
-    return beta, sv / sv[0]
-
-
-# --- forms ------------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------------------------------------
+# The forms
+#
+# A basis function g takes v (and v0, the start of the track, for the "shifted" forms) and returns its value in
+# each of the four rates, shape (4, len(v)). The helpers below say which rates a g acts on.
+# ------------------------------------------------------------------------------------------------------------
 def unit(k, g):
-    """g(v[, v0]) in channel k only."""
+    """g in rate k only."""
     return lambda v, *v0: np.array([g(v, *v0) if c == k else 0 * v for c in range(4)])
 
 
 def channels(ks, g):
-    """g(v) in the channels ks only."""
+    """g in the rates ks only."""
     return lambda v, *v0: np.array([g(v, *v0) if c in ks else 0 * v for c in range(4)])
 
 
 def every(g):
-    """g(v[, v0]) in all four channels."""
+    """g in all four rates, with one shared coefficient."""
     return lambda v, *v0: np.array([g(v, *v0)] * 4)
 
 
-def cubic(b):
-    """b[channel, power] -> g(v) = sum_m b[X, m] v^m per channel."""
-    return lambda v: np.einsum("cm,mn->cn", b, np.vander(np.atleast_1d(v), 4, increasing=True).T)
+def per_rate(g):
+    """Four basis functions, one coefficient per rate: [g in pdot, g in edot, g in Omega_phi, g in Omega_r]."""
+    return [unit(k, g) for k in range(4)]
 
 
-def make_forms(bases):
-    """name -> form. bases: {f: SVD beta} for the SVDf forms ({} skips them).
-    E.g. REL5_1 = [v in pdot only, v in edot only, v in Omega_phi only, v in Omega_r only, v^4 in all four]
-    -> coefficients (c_p, c_e, c_Omphi, c_Omr, K), the order of flux.py's slots."""
-    one = lambda v: 1 + 0 * v
-    forms = {
-        "B": ("lead", [unit(k, one) for k in range(4)]),
-        "V3": ("lead", [unit(k, one) for k in range(4)] + [every(lambda v: v ** 3)]),
-        "REL5_0": ("0pa", [unit(k, one) for k in range(4)] + [every(lambda v: v ** 3)]),
-        "REL5_1": ("0pa", [unit(k, lambda v: v) for k in range(4)] + [every(lambda v: v ** 4)]),
-        "REL8_1": ("0pa", [unit(k, lambda v: v) for k in range(4)] + [unit(k, lambda v: v ** 4) for k in range(4)]),
-        "REL5_1S": ("0pa", [unit(k, lambda v, v0: v - v0) for k in range(4)] + [every(lambda v, v0: v ** 4)], "v0"),
-        "REL5_1S2": ("0pa", [unit(k, lambda v, v0: v - v0) for k in range(4)]
-                     + [every(lambda v, v0: v ** 4 - v0 ** 4)], "v0"),
-        "REL5_3": ("0pa", [unit(0, lambda v: v), unit(1, lambda v: v), channels((2, 3), lambda v: v),
-                           channels((2, 3), lambda v: v ** 3), every(lambda v: v ** 4)]),
-        "REL6": ("0pa", [unit(k, lambda v: v) for k in range(4)] + [every(lambda v: v ** 4),
-                                                                   channels((2, 3), lambda v: v ** 3)]),
-        "REL5_2v": ("0pa", [unit(0, lambda v: v), unit(1, lambda v: v), channels((2, 3), lambda v: v),
-                            unit(2, lambda v: v ** 3), every(lambda v: v ** 4)]),
-        "REL5_4_new": ("0pa", [unit(0, lambda v: v), unit(1, lambda v: v), channels((2, 3), lambda v: v),
-                               channels((0, 1), lambda v: v ** 4), channels((2, 3), lambda v: v ** 4)]),
-        # coefficient order: LEAD5_3 (C, D_p, D_e, D_Omphi, D_Omr); LEAD6_3 (C_F, C_Om, D_p, ...); LEAD8_3 (C_X, D_X)
-        "LEAD5_3": ("lead", [every(one)] + [unit(k, lambda v: v ** 3) for k in range(4)]),
-        "LEAD6_3": ("lead", [channels((0, 1), one), channels((2, 3), one)] + [unit(k, lambda v: v ** 3) for k in range(4)]),
-        "LEAD8_3": ("lead", [unit(k, one) for k in range(4)] + [unit(k, lambda v: v ** 3) for k in range(4)]),
-    }
-    for f, beta in bases.items():
-        for K in K_SVD:
-            forms[f"SVDf{f}_{K}"] = ("lead", [cubic(beta[j]) for j in range(K)])
-    return forms
+ONE = lambda v: 1 + 0 * v                             # noqa: E731
+V1 = lambda v: v                                       # noqa: E731
+V3 = lambda v: v ** 3                                  # noqa: E731
+V4 = lambda v: v ** 4                                  # noqa: E731
+FREQ = (2, 3)                                          # the two frequency rates, Omega_phi and Omega_r
+
+# name: (shape S, basis list[, "v0"]). The coefficients are in the order of the basis list.
+FORMS = {
+    # leading shape, constant amplitudes: the old PN deviation, extended to the frequencies
+    "B": ("lead", per_rate(ONE)),
+    "V3": ("lead", per_rate(ONE) + [every(V3)]),
+    # relative to the template's own 0PA rate
+    "REL5_0": ("0pa", per_rate(ONE) + [every(V3)]),
+    "REL5_1": ("0pa", per_rate(V1) + [every(V4)]),                    # c_X v + K v^4: EMRI_REL5_LM / IMRI_REL5_LM
+    "REL4_1": ("0pa", per_rate(V1)),                                  # c_X v (REL5_1 without K): EMRI_rel_4
+    "REL8_1": ("0pa", per_rate(V1) + per_rate(V4)),
+    # REL5_1 with the v terms shifted to vanish at the start of the track (v0 = p0^-1/2 of the template)
+    "REL5_1S": ("0pa", [unit(k, lambda v, v0: v - v0) for k in range(4)] + [every(lambda v, v0: v ** 4)], "v0"),
+    "REL5_1S2": ("0pa", [unit(k, lambda v, v0: v - v0) for k in range(4)] + [every(lambda v, v0: v ** 4 - v0 ** 4)],
+                 "v0"),
+    # REL5_1 variants with extra frequency terms
+    "REL5_3": ("0pa", [unit(0, V1), unit(1, V1), channels(FREQ, V1), channels(FREQ, V3), every(V4)]),
+    "REL6": ("0pa", per_rate(V1) + [every(V4), channels(FREQ, V3)]),
+    "REL5_2v": ("0pa", [unit(0, V1), unit(1, V1), channels(FREQ, V1), unit(2, V3), every(V4)]),
+    "REL5_4_new": ("0pa", [unit(0, V1), unit(1, V1), channels(FREQ, V1), channels((0, 1), V4), channels(FREQ, V4)]),
+    # leading shape with a v^3 (1.5PN) coefficient per rate: the a = +0.9 study
+    "LEAD5_3": ("lead", [every(ONE)] + per_rate(V3)),
+    "LEAD6_3": ("lead", [channels((0, 1), ONE), channels(FREQ, ONE)] + per_rate(V3)),
+    "LEAD8_3": ("lead", per_rate(ONE) + per_rate(V3)),
+    # LEAD8_3 with the two frequencies sharing a coefficient. LEAD7_CO is the form of EMRI_LEAD7_LM / IMRI_LEAD7_LM:
+    # (C_p, C_e, C_Om, D_p, D_e, D_Omphi, D_Omr)
+    "LEAD7_CO": ("lead", [unit(0, ONE), unit(1, ONE), channels(FREQ, ONE)] + per_rate(V3)),
+    "LEAD7_DO": ("lead", per_rate(ONE) + [unit(0, V3), unit(1, V3), channels(FREQ, V3)]),
+    "LEAD6_CDO": ("lead", [unit(0, ONE), unit(1, ONE), channels(FREQ, ONE), unit(0, V3), unit(1, V3), channels(FREQ, V3)]),
+}
+
+
+def make_forms():
+    return dict(FORMS)
 
 
 def shifted(form):
-    """True for forms whose basis also takes v0 (the start of the track)."""
+    """True for the forms whose basis also takes v0, the start of the track."""
     return len(form) > 2 and form[2] == "v0"
 
 
 def design(form, v, v0=None):
-    """(n_params, 4, n) basis functions g_kX(v) (or g_kX(v, v0) for shifted forms)."""
+    """Every basis function of the form at v: shape (n_coefficients, 4, len(v))."""
     if shifted(form) and v0 is None:
         raise ValueError("shifted form needs v0")
     extra = (v0,) if shifted(form) else ()
@@ -204,27 +175,31 @@ def design(form, v, v0=None):
 
 
 def fit(form, S, v, target):
-    """Expected x: least squares of S_X sum_k x_k g_kX to the 1PA rate, each rate weighted by 1/rms. Returns x, rel.
-    v runs along the track from its start, so v0 = v[0] for shifted forms."""
-    # S: (4, n) shapes along the track; target: (4, n) SK 1PA functions (the rate added is eta * target, and the
-    # deviation adds eta * S * sum_k x_k g_k, so eta cancels). Each channel weighted by 1 / its rms, so the four
-    # rates count equally despite their different sizes.
-    w = 1 / np.sqrt(np.mean(target ** 2, axis=1, keepdims=True))
-    G = design(form, v, v[0]) * S[None] * w[None]                         # (n_params, 4, n) design matrix
-    x = np.linalg.lstsq(G.reshape(G.shape[0], -1).T, (target * w).ravel(), rcond=None)[0]   # linear in x: one solve
-    rem = target - S * np.einsum("k,kcn->cn", x, design(form, v, v[0]))  # what the form cannot absorb
-    rel = np.sqrt(np.mean(rem ** 2, axis=1) / np.mean(target ** 2, axis=1))   # relative rms remainder per channel
+    """The expected coefficients: least squares of  S * sum_k x_k g_k  against the 1PA functions `target`.
+
+    eta multiplies both the 1PA term and the deviation, so it cancels. Each rate is weighted by 1 / its rms, so the
+    four rates count equally. v runs along the track, so v0 = v[0] for the shifted forms.
+    Returns x and, per rate, the relative rms of the part of target that is left unexplained."""
+    w = 1 / np.sqrt(np.mean(target ** 2, axis=1, keepdims=True))     # (4, 1): one weight per rate
+    basis = design(form, v, v[0])                                     # (n_coeff, 4, n)
+    A = (basis * S[None] * w[None]).reshape(len(basis), -1).T         # one row per (rate, sample)
+    x = np.linalg.lstsq(A, (target * w).ravel(), rcond=None)[0]
+    remainder = target - S * np.einsum("k,kcn->cn", x, basis)
+    rel = np.sqrt(np.mean(remainder ** 2, axis=1) / np.mean(target ** 2, axis=1))
     return x, rel
 
 
-# --- tracks and injections --------------------------------------------------------------------
+# ------------------------------------------------------------------------------------------------------------
+# Tracks and injections from disk
+# ------------------------------------------------------------------------------------------------------------
 def load_track(grid, point):
+    """The injected 1PA track of a grid point (written by check_models/pn_orders.py)."""
     d = np.load(CHECK / "results" / f"track_{grid}_idx{point}.npz")
     return {k: (d[k] if d[k].ndim else float(d[k])) for k in d.files}
 
 
 def track_inputs(tr, need_0pa):
-    """Along a stored 1PA track: v = p^-1/2, the shapes S ("lead", and "0pa" if asked) and the SK 1PA functions."""
+    """What fit needs along a track: v, the shapes S ("lead", and "0pa" if asked) and the 1PA functions."""
     p, e = tr["p"], tr["e"]
     S = {"lead": lead_shapes(p, e)}
     if need_0pa:
@@ -233,14 +208,18 @@ def track_inputs(tr, need_0pa):
 
 
 def injection(grid, point):
+    """The injected parameters of a grid point, from the signal table."""
     from families import ovl
     row = ovl.signal_array(grid)[int(point)]
     return {n: float(row[ovl.COL[n]]) for n in ("m1", "m2", "a", "p0", "e0", "Phi_phi0", "Phi_r0", "chi2", "T")}
 
 
-# --- trajectories -----------------------------------------------------------------------------
-def make_dev_flux(form, x):
-    """SuperKludgeFlux (deviation off) that adds eta S_X sum_k x_k g_kX(v) itself."""
+# ------------------------------------------------------------------------------------------------------------
+# Trajectories with a form's deviation (used by the --dephase test)
+# ------------------------------------------------------------------------------------------------------------
+def make_dev_flux(form, x, v0=None):
+    """A SuperKludgeFlux class that adds the deviation of `form` with fixed coefficients x.
+    flux.py's own deviation is left off (deviation_included = 0 in the args). v0 = p0^-1/2, for the shifted forms."""
     from few.trajectory.ode.flux import SuperKludgeFlux
     kind, x = form[0], np.asarray(x)
 
@@ -248,73 +227,69 @@ def make_dev_flux(form, x):
         def modify_rhs(self, ydot, y, **kwargs):
             super().modify_rhs(ydot, y, **kwargs)
             p, e = float(y[0]), float(y[1])
-            S = lead_shapes(p, e) if kind == "lead" else ydot[list(SLOTS)].copy()     # ydot is still 0PA here
-            add = self.massratio * S * np.einsum("k,kc->c", x, design(form, np.array([p ** -0.5]))[..., 0])
-            ydot[list(SLOTS)] += add
+            # ydot still holds the 0PA rates here (the template has 1PA off)
+            S = lead_shapes(p, e) if kind == "lead" else ydot[list(SLOTS)].copy()
+            g = design(form, np.array([p ** -0.5]), v0)[..., 0]       # (n_coeff, 4) at this v
+            ydot[list(SLOTS)] += self.massratio * S * np.einsum("k,kc->c", x, g)
 
     DevFlux.__name__ = "SuperKludgeFlux"        # EMRIInspiral keys its SuperKludge set-up on this name
     return DevFlux
 
 
 def phases(inj, flux_cls, args, t_eval):
+    """Phi_phi and Phi_r at the times t_eval that come before the plunge."""
     from few.trajectory.inspiral import EMRIInspiral
     traj = EMRIInspiral(func=flux_cls)
     m = (inj["m1"], inj["m2"], inj["a"], inj["p0"], inj["e0"], 1.0)
     kw = dict(Phi_phi0=inj["Phi_phi0"], Phi_r0=inj["Phi_r0"], T=inj["T"], dt=10.0)
-    t_end = traj(*m, *args, **kw)[0][-1]
+    t_end = traj(*m, *args, **kw)[0][-1]                              # first run: where it plunges
     out = traj(*m, *args, **kw, upsample=True, new_t=t_eval[t_eval <= t_end])
     return out[4], out[6]
 
 
 def compare(sig, ph):
+    """Phase difference, signal minus form: at the last common time and rms over the common times."""
     n = min(ph[0].size, sig[0].size)
     return dict(end_phi=float(sig[0][n - 1] - ph[0][n - 1]), end_r=float(sig[1][n - 1] - ph[1][n - 1]),
                 rms_phi=float(np.sqrt(np.mean((sig[0][:n] - ph[0][:n]) ** 2))),
                 rms_r=float(np.sqrt(np.mean((sig[1][:n] - ph[1][:n]) ** 2))))
 
 
-# --- runs -------------------------------------------------------------------------------------
-def all_bases():
-    out = {}
-    for f in F_LEVELS:
-        beta, sv = build_basis(f)
-        out[f] = (beta, sv)
-        print(f"f={f}: singular values " + " ".join(f"{s:.3e}" for s in sv[:7])
-              + "  cumulative energy " + " ".join(f"{c:.6f}" for c in (np.cumsum(sv ** 2) / np.sum(sv ** 2))[:7]),
-              flush=True)
-    return out
-
-
-def run_rates(forms, svs):
+# ------------------------------------------------------------------------------------------------------------
+# The two tests
+# ------------------------------------------------------------------------------------------------------------
+def run_rates(forms):
+    """--rates: fit every form on every grid track; print the worst rate's unexplained share."""
     names = list(forms)
-    print("\nmax over the four rates of the relative rms remainder\npoint        " + " ".join(f"{n:>11s}" for n in names))
+    print("max over the four rates of the relative rms remainder\npoint        " + " ".join(f"{n:>11s}" for n in names))
     table = {}
     for grid in ("EMRI", "IMRI"):
         for i in range(25):
             tr = load_track(grid, i)
             v, S, target = track_inputs(tr, need_0pa=True)
             row = {n: fit(forms[n], S[forms[n][0]], v, target) for n in names}
-            table[f"{grid}_{i}"] = dict(a=tr["a"], **{n: dict(x=list(map(float, r[0])), rel=list(map(float, r[1])))
-                                                     for n, r in row.items()})
+            table[f"{grid}_{i}"] = dict(a=tr["a"], **{n: dict(x=list(map(float, x)), rel=list(map(float, rel)))
+                                                     for n, (x, rel) in row.items()})
             print(f"{grid[0]} {i:2d} a={tr['a']:+.1f} " + " ".join(f"{max(row[n][1]):11.4f}" for n in names), flush=True)
-    (RES / "rates.json").write_text(json.dumps(dict(singular_values={str(f): list(map(float, sv)) for f, sv in svs.items()},
-                                                    points=table), indent=1))
+    (RES / "rates.json").write_text(json.dumps(dict(points=table), indent=1))
 
 
 def run_dephase(forms, grid, point):
+    """--dephase: at the injection, each form with its expected coefficients against the 1PA phases."""
     from few.trajectory.ode.flux import SuperKludgeFlux
     inj, tr = injection(grid, point), load_track(grid, point)
     v, S, target = track_inputs(tr, need_0pa=True)
     t_eval = np.linspace(0, tr["t"][-1], N_T)
-    flags = lambda pa1, dev, c=(): [inj["chi2"], pa1, 0, 0, dev, *c, *[0.0] * (5 - len(c))]
-    sig = phases(inj, SuperKludgeFlux, flags(1, 0), t_eval)
-    res = {"0PA": dict(n_params=0, x=[], rate_rel=[1.0] * 4, **compare(sig, phases(inj, SuperKludgeFlux, flags(0, 0), t_eval)))}
+
+    def flags(evolve_1pa):                    # [chi2, evolve_1PA, evolve_primary, evolve_2PA, deviation_included]
+        return [inj["chi2"], evolve_1pa, 0, 0, 0]
+
+    sig = phases(inj, SuperKludgeFlux, flags(1), t_eval)
+    zero_pa = compare(sig, phases(inj, SuperKludgeFlux, flags(0), t_eval))
+    res = {"0PA": dict(n_params=0, x=[], rate_rel=[1.0] * 4, **zero_pa)}
     for name, form in forms.items():
         x, rel = fit(form, S[form[0]], v, target)
-        if name == "V3":            # through flux.py on PN_v_3 itself: [C_p, C_e, C_Omphi, C_Omr, K3]
-            ph = phases(inj, SuperKludgeFlux, flags(0, 1, x), t_eval)
-        else:
-            ph = phases(inj, make_dev_flux(form, x), flags(0, 0), t_eval)
+        ph = phases(inj, make_dev_flux(form, x, inj["p0"] ** -0.5), flags(0), t_eval)
         res[name] = dict(n_params=len(form[1]), x=list(map(float, x)), rate_rel=list(map(float, rel)), **compare(sig, ph))
     for name, d in res.items():
         print(f"{grid} idx{point} {name:12s} ({d['n_params']}) rate rem max {max(d['rate_rel']):.4f}  end dPhi_phi "
@@ -332,12 +307,10 @@ def main():
     args = ap.parse_args()
     branch_check()
     RES.mkdir(exist_ok=True)
-    bases = all_bases()
-    forms = make_forms({f: b for f, (b, _) in bases.items()})
     if args.rates:
-        run_rates(forms, {f: sv for f, (_, sv) in bases.items()})
+        run_rates(make_forms())
     if args.dephase:
-        run_dephase(forms, args.grid, args.point)
+        run_dephase(make_forms(), args.grid, args.point)
 
 
 if __name__ == "__main__":

@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import Patch
 
-from .common import COLOR, GRID, LABEL, SURFACE, PRIOR_POINTS, TEXT, TEXT_2, fit_tag, save
+from .common import COLOR, FITS_NOTE, FORM, GRID, LABEL, headline, SURFACE, PRIOR_POINTS, TEXT, TEXT_2, fit_tag, save
 from .data import A_VALUES, DEV, E_VALUES, PHYS, TAGS, load_points
 
 PARAMS = PHYS + DEV
@@ -77,6 +77,20 @@ def zoom_limit(pts, name):
     return 1.1 * max(reach)
 
 
+def notes(name=None):
+    """Caption lines: what a half-violin is."""
+    coeff = name in DEV if name else False
+    what = (f"the {FORM} best-fit value of this coefficient (the injection has 0) with its marginal σ; 0PA has no "
+            "coefficients, so only the right halves exist." if coeff else
+            f"the bias b = best fit − injection (horizontal bar) with its marginal Fisher σ: left half 0PA, right "
+            f"half {FORM}.")
+    return ["Each half-violin is a Gaussian N(b, σ²) drawn to ±4σ for one grid point (x: e0 within each spin group "
+            "a): " + what,
+            "σ is marginal (every other fitted parameter, coefficients included, marginalised), SNR 20. A bar far "
+            "outside its own violin is a significant bias.",
+            FITS_NOTE]
+
+
 def legend(where):
     handles = [Patch(facecolor=COLOR[t], edgecolor=COLOR[t], alpha=0.5,
                      label=f"{TAGS[t]} ({'left' if side < 0 else 'right'})") for t, side in HALVES]
@@ -87,6 +101,7 @@ def single_figure(pts, xs, name):
     fig, ax = plt.subplots(figsize=(13, 4.8), facecolor=SURFACE, layout="constrained")
     param_axes(ax, pts, xs, name)
     legend(ax)
+    headline(fig, f"1D bias of {LABEL[name]} at every grid point: 0PA vs {FORM}", *notes(name))
     return fig
 
 
@@ -95,7 +110,7 @@ def zoom_figure(pts, xs, name):
     ax = fig.axes[0]
     lim = zoom_limit(pts, name)
     ax.set_ylim(-lim, lim)
-    ax.set_title(f"{LABEL[name]}, SNR 20 (zoomed to the 0PA spread; REL5_1 halves extend beyond)",
+    ax.set_title(f"{LABEL[name]}, SNR 20, y zoomed to the 0PA spread ({FORM} halves extend beyond the axis)",
                  color=TEXT, fontsize=12, loc="left")
     return fig
 
@@ -106,6 +121,8 @@ def grid_figure(pts, xs):
     for ax, name in zip(axes, PARAMS):
         param_axes(ax, pts, xs, name)
     legend(axes[0])
+    headline(fig, f"1D bias of every fitted parameter at every grid point: 0PA vs {FORM}", *notes(),
+             f"Last {len(DEV)} panels: the {FORM} coefficients (best-fit value and σ; 0PA has none, the injection has 0).")
     return fig
 
 

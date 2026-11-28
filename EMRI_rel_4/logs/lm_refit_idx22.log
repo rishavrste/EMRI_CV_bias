@@ -1,0 +1,20 @@
+/home/svu/e1583490/packages_to_install/SuperKludge_r/src/few/__init__.py /home/svu/e1583490/packages_to_install/StableEMRIFisher/stableemrifisher/__init__.py
+SuperKludge_r branch: rel_4
+startup
+[EMRI] T=2.5 yr dt=10.0 s drop_dc=True use_gpu=True gen={'inspiral_kwargs': None, 'sum_kwargs': {'pad_output': True, 'odd_len': True, 'force_backend': 'cuda12x'}, 'mode_selector_kwargs': None, 'tdi_chan': 'AET'}
+[START refit lm T=2.5 free_fit idx22] O=0.999999997956 chi2=1.660988e-06 rho_s=20.000005
+waveform shape: (2, 7889537)
+Computing SNR for parameters: (1000025.0226256725, 10.000035775201326, -5.13237013291108e-05, 11.081865865415814, 0.5000026808392366, 1.0, 7.340330367777554, 1.0472022688602196, 0.7854000877418046, 0.6283185307179586, 0.5235987755982988, 0.09984172933487731, 0.2, 0.30004459244289644, 0.95, False, False, False, True, 32.5439727625988, 38.44026978841376, 21.473751784120804, 22.25243962057042)
+Waveform Generated. SNR: 19.99984584045135
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+Time taken to compute stable deltas is 46.565144538879395 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.469903945922852 seconds
+    LM refit lm T=2.5 free_fit idx22 it   0 lam=1.1e+08 ov=0.999999997956 chi2=1.660988e-06 rel=5.5e-13
+[DONE refit lm T=2.5 free_fit idx22] O 0.999999997956 -> 0.999999997956  chi2 1.660988e-06 -> 1.660988e-06  iters=1 accepted=1 stop=rel_tol  56.8 s
+theta_final = m1=1000025.0226256725, m2=10.000035775201326, a=-5.132370132911081e-05, p0=11.081865865415814, e0=0.5000026808392366, qS=1.0472022688602196, phiS=0.7854000877418046, Phi_phi0=0.09984172933487759, Phi_r0=0.3000445924428963, c_p=32.5439727625988, c_e=38.44026978841377, c_Omphi=21.473751784120804, c_Omr=22.25243962057042
+bias        = m1=+25.0226, m2=+3.57752e-05, a=-5.13237e-05, p0=+0.00020709, e0=+2.68084e-06, qS=+4.71766e-06, phiS=+1.92434e-06, Phi_phi0=-0.000158271, Phi_r0=+4.45924e-05
+[refit idx22] O=0.999999997956 vs free fit 0.999999997956

@@ -5,10 +5,18 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.patches import Rectangle
 
 from ..cases import CASE, COMBINED_ARM_CASE, COMBINED_PRIOR, case_suffix
-from .data import A_VALUES, C, E_VALUES
+from .data import A_VALUES, C, CASE_LABEL, E_VALUES
 
 PLOT_DIR = C.HERE / f"plots{case_suffix(CASE)}"           # in the grid folder
 TITLE = C.PLOT_TITLE
+# the deviation form in titles and labels: config.FORM_NAME / FORM_EQ, default REL5_1
+FORM = getattr(C, "FORM_NAME", "REL5_1")
+FORM_EQ = getattr(C, "FORM_EQ", "X += η X_0PA (c_X v + K v⁴),  v = p^-1/2")
+NDEV = len(C.DEV_SLOTS)                                    # extra coefficients of the deviation template
+# which fits every figure compares (printed under each title)
+FITS_NOTE = (f"Fits: best fits to the noise-free 1PA signal at each grid point (T = {C.T_FULL} yr, SNR 20). "
+             f"{CASE_LABEL[CASE]} = the {FORM} LM fit (case {CASE}); 0PA and 0PA + PN (+ C_p, C_e) = the LM fits of "
+             f"{C.OLD_BEST_FITS.parts[-3]}. b = best fit − injection.")
 LABEL = {"m1": "m1", "m2": "m2", "a": "a", "p0": "p0", "e0": "e0", "qS": "qS", "phiS": "φS",
          "Phi_phi0": "Φφ0", "Phi_r0": "Φr0", "c_p": "c_p", "c_e": "c_e", "c_Omphi": "c_Ωφ",
          "c_Omr": "c_Ωr", "K": "K", "C_p": "C_p", "C_e": "C_e"}
@@ -55,6 +63,12 @@ def mark_cells(ax, cells):
                     bbox=dict(boxstyle="square,pad=0.1", fc=SURFACE, ec="none", alpha=0.85), zorder=4)
 
 
+def headline(fig, title, *lines):
+    """Figure title; the lines (what is plotted, how to read it) go under the figure as a caption (save())."""
+    fig.suptitle(title, x=0.01, ha="left", fontsize=13, color=TEXT)
+    fig.caption_lines = list(lines)
+
+
 def out_file(*parts):
     path = PLOT_DIR.joinpath(*parts)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -99,7 +113,8 @@ def heat(ax, fig, values, labels, cmap, norm, title, cbar_label, fontsize=8, mar
 
 def save(fig, *parts, dpi=150):
     out = out_file(*parts)
-    if PRIOR_POINTS:
-        fig.text(0.01, -0.01, PRIOR_NOTE, ha="left", va="top", fontsize=10, color=TEXT_2)
+    lines = getattr(fig, "caption_lines", []) + ([PRIOR_NOTE] if PRIOR_POINTS else [])
+    if lines:
+        fig.text(0.01, -0.01, "\n".join(lines), ha="left", va="top", fontsize=10, color=TEXT_2, wrap=False)
     fig.savefig(out, dpi=dpi, facecolor=SURFACE, bbox_inches="tight")
     print(f"-> {out}")

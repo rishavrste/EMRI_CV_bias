@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import TwoSlopeNorm
 
-from .common import BETTER, heat, out_file, save
+from .common import BETTER, FITS_NOTE, FORM, headline, heat, out_file, save
 from .data import MS, PHYS, TAGS, fisher_json, grid, load_points
 
 SETS = {"all 9 physical": PHYS, "intrinsic 5": PHYS[:5]}
@@ -44,7 +44,7 @@ def r_fisher(p, t, names):
     return float(np.sqrt(b0 @ M @ b0) / np.sqrt(b @ M @ b))
 
 
-KINDS = {"geometric mean": r_geo, "0PA Fisher metric": r_fisher}
+KINDS = {"r_geo, geometric mean": r_geo, "r_F, 0PA Fisher metric": r_fisher}
 
 
 def figure(pts):
@@ -55,9 +55,21 @@ def figure(pts):
         for ax, t in zip(row, TEMPLATES):
             g = grid(pts, lambda p: KINDS[kind](p, t, SETS[sname]))
             heat(ax, fig, np.clip(np.log10(g), -LOG_LIM, LOG_LIM), np.vectorize(lambda v: f"{v:.2g}")(g), BETTER,
-                 norm, f"{TAGS[t]}: r ({kind}, {sname})", "log10 r  (r > 1: closer than 0PA)",
+                 norm, f"{TAGS[t]} vs 0PA: {kind.split(',')[0]} over {sname}", "log10 r  (r > 1: closer than 0PA)",
                  marked=None if t == "rel5" else ())
-    fig.suptitle("Overall r-factor vs 0PA: shift of the best fit toward the injection", x=0.01, ha="left")
+    headline(fig, f"Overall r: one number per point for how much closer the best fit lands to the injection than "
+                  f"the 0PA fit (left 0PA + PN, right {TAGS['rel5']})",
+             "b_T = best fit − injection of template T (phases wrapped); r > 1 (blue): T lands closer than 0PA, "
+             "< 1 (red): further. Cells give r, colour log10 r clipped at ±2.",
+             "Rows 1–2, r_geo = exp( mean_i log(|b_0PA,i| / |b_T,i|) ): the geometric mean of the per-parameter r over "
+             "the set; no Fisher, every parameter counts equally.",
+             "Rows 3–4, r_F = sqrt(b_0PAᵀ M b_0PA) / sqrt(b_Tᵀ M b_T), M = inverse of the 0PA covariance on the set "
+             "(the rest marginalised): both biases measured in 0PA σ,",
+             "so the best-measured parameter combinations dominate; a small shift there outweighs a large r in "
+             "poorly measured ones, which is why r_F can be < 1 where r_geo > 1.",
+             "Sets: all 9 physical = m1, m2, a, p0, e0, qS, φS, Φφ0, Φr0; intrinsic 5 = m1, m2, a, p0, e0. "
+             "The deviation coefficients are never included.",
+             FITS_NOTE)
     return fig
 
 

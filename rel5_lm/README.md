@@ -65,3 +65,12 @@ Convention everywhere: r = |b_0PA| / |b_case|, r > 1 and blue = closer to the in
 * The prior built here equals the old `run_lm.build_prior` (F and mu) for both IMRI prior arms.
 * GPU paths (`run_lm`, `fisher_at_best`, `check_model`) were moved, not rewritten; they import and parse arguments
   on the login node. A GPU smoke test (`batch_check.sh`) has not been run since the move.
+
+## Added 2026-11-16 (LEAD7_CO study)
+
+* `start_fisher.py` (GPU): data Fisher and gradient at the start of a prior arm -> `results/start_fisher/`.
+* `prior_scan.py` (CPU): degenerate coefficient directions at the start and a linear scan of prior settings ->
+  `results/prior_scan.md`.
+* `prior.py` directions are general: `"all"`, `"u1"`, `"u2"`, … (j-th flattest mode), `"w_m2"`, `"w_a"`, … (the
+  combination a physical parameter regresses on); any number of coefficients (`config.DEV_SLOTS`).
+* The package also serves `EMRI_LEAD7_LM` / `IMRI_LEAD7_LM` (form set by their `config.py`).

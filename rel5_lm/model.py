@@ -1,9 +1,15 @@
 """Signal, template, inner product and SEF derivatives for one grid point (GPU).
-config is the grid's config.py (EMRI_REL5_LM or IMRI_REL5_LM), on sys.path through the entry script.
 
-    build_grid(xp, use_gpu, T, dt)   -> response, inner product and SEF for observation time T
-    build_point(Gd, sig_row, names)  -> make_h, chi2r, derivs (1PA signal, 0PA + REL5_1 template)
-    evaluate(P, vec)                 -> overlap, chi2 = <s-h|s-h>, lnL, rho_s, rho_h
+config is the grid's config.py (EMRI_REL5_LM, IMRI_REL5_LM, EMRI_rel_4, ...), on sys.path through the entry script.
+The deviation form is whatever SuperKludge_r's flux.py implements on the current branch (REL5_1, or REL4_1 on rel_4);
+its coefficients are config.DEV_SLOTS.
+
+Two levels, built once each:
+    build_grid(xp, use_gpu, T, dt)   for one observation time T: the LISA response, the inner product <a|b>
+                                     (A, E channels, noise weighted) and the StableEMRIFisher object (SEF)
+    build_point(Gd, sig_row, names)  for one point at that T: the 1PA signal s (computed once), and the functions
+                                     the LM calls (make_h, residual, chi2r, derivs)
+    evaluate(P, vec)                 overlap, chi2 = <s-h|s-h>, lnL, rho_s, rho_h at one parameter vector
 """
 import numpy as np
 
@@ -12,12 +18,17 @@ from config import ARGS14, COL, DER_ORDER, DEV_SLOTS, GEN, NDELTA, ovl
 
 
 # --- grid ------------------------------------------------------------------
+# ------------------------------------------------------------------------------------------------------------
+# One observation time
+# ------------------------------------------------------------------------------------------------------------
 def point_T_dt(sig_row):
     """Stored observation time [yr] and cadence [s] of a point."""
     return float(sig_row[COL["T"]]), float(sig_row[COL["dt"]])
 
 
 def build_sef(T, dt, use_gpu):
+    """The StableEMRIFisher object: SuperKludge waveform -> 2nd-generation TDI A, E -> noise-weighted derivatives.
+    The response settings match ovl.build_response, so SEF's derivatives belong to the same waveform as make_h."""
     from few.waveform import GenerateEMRIWaveform
     from few.waveform.waveform import SuperKludgeWaveform
     from fastlisaresponse import ResponseWrapper
@@ -54,31 +65,46 @@ def build_grid(xp, use_gpu, T, dt):
 
 
 # --- one point -------------------------------------------------------------
+# ------------------------------------------------------------------------------------------------------------
+# One point
+# ------------------------------------------------------------------------------------------------------------
 def add_args(chi2, flags, dev):
-    """The trailing waveform arguments: [chi2, evolve_1PA, evolve_primary, evolve_2PA,
-    deviation_included, *C.DEV_SLOTS]. dev = None switches the deviation off."""
+    """The trailing waveform arguments, in flux.py's additional_args order:
+        [chi2, evolve_1PA, evolve_primary, evolve_2PA, deviation_included, *C.DEV_SLOTS]
+    flags = (evolve_1PA, evolve_primary, evolve_2PA). dev = {name: value} switches the deviation on, None off."""
     on = dev is not None
     return [chi2, *flags, on] + [float(dev[n]) if on else 0.0 for n in DEV_SLOTS]
 
 
 def waveform_AE(Gd, p14, args):
+    """The [A, E] TDI channels for the 14 waveform parameters p14 and the trailing args."""
     resp, xp = Gd["resp"], Gd["xp"]
     out = resp(*[p14[n] for n in ARGS14], *args, T=Gd["T"], dt=Gd["dt"])
     return [xp.asarray(c) for c in out[:2]]
 
 
 def step_grids(names, vec):
-    """Absolute SEF step grids: C.ALWAYS_ABSOLUTE, and C.ZERO_STEPS where |value| < C.NEAR_ZERO[name]."""
+    """Absolute SEF step grids, {name: trial steps}. SEF's own search is relative to the parameter value, which
+    fails near zero (an a = 0 point gets ~3e-9 spin steps). So C.ZERO_STEPS is used where |value| < C.NEAR_ZERO[name],
+    and C.ALWAYS_ABSOLUTE for the parameters listed there."""
     near = {n: C.ZERO_STEPS for n, v in zip(names, vec)
             if n in C.NEAR_ZERO and abs(float(v)) < C.NEAR_ZERO[n]}
     return {**near, **{n: C.ALWAYS_ABSOLUTE[n] for n in names if n in C.ALWAYS_ABSOLUTE}}
 
 
 def build_point(Gd, sig_row, names, fixed=None):
-    """Model functions at one grid point: 1PA signal from sig_row, 0PA template fitted in names.
+    """The model functions at one grid point, as a dict P:
 
-    A deviation coefficient not in names stays at its value in fixed, else 0. chi2 (secondary
-    spin) is the injected value in signal and template alike.
+        names     the fitted parameters (the order of every vector below)
+        s         the 1PA signal [A, E], from the injected sig_row
+        make_h    vec -> the 0PA + deviation template [A, E]
+        residual  h -> s - h
+        chi2r     vec -> <s - h|s - h>  (1e30 if the waveform fails)
+        derivs    (vec, deltas) -> SEF derivatives d_i h and the steps used
+        inner     the inner product
+
+    Waveform parameters not in names stay at the injection. A deviation coefficient not in names stays at its value
+    in fixed, else at C.DEV_INJ. chi2 (secondary spin) is the injected value in signal and template alike.
     """
     base = {n: float(sig_row[COL[n]]) for n in ARGS14}      # the 14 injected waveform parameters
     held = dict(fixed or {})
@@ -88,14 +114,14 @@ def build_point(Gd, sig_row, names, fixed=None):
     inner, sef, xp = Gd["inner"], Gd["sef"], Gd["xp"]
 
     def split(vec):
-        """(14 waveform parameters, deviation coefficients) at vec."""
+        """vec -> (the 14 waveform parameters, the deviation coefficients {name: value})."""
         v = dict(zip(names, map(float, vec)))
         p = dict(base)
         p.update({n: x for n, x in v.items() if n in ARGS14})
         return p, {n: v.get(n, held.get(n, C.DEV_INJ[n])) for n in DEV_SLOTS}
 
     def make_h(vec):
-        """Template [A, E] at vec: TEMPLATE_FLAGS = 0PA, deviation on with vec's coefficients (flux.py REL5_1)."""
+        """Template [A, E] at vec: TEMPLATE_FLAGS (0PA), deviation on with vec's coefficients."""
         p, dev = split(vec)
         return waveform_AE(Gd, p, add_args(chi2, C.TEMPLATE_FLAGS, dev))
 
@@ -111,15 +137,15 @@ def build_point(Gd, sig_row, names, fixed=None):
             return 1e30
 
     def derivs(vec, deltas, delta_range=None):
-        """d_i h at vec from SEF, as a list of [A, E] arrays, and the steps SEF used. The
-        deviation coefficients are add_param_args entries, which SEF differentiates by name.
-        delta_range: optional {name: trial steps} for SEF's step search, in place of its default
-        grid (relative to the parameter value); step_grids sets the absolute ones unless delta_range
-        names them."""
+        """d_i h at vec from SEF, as a list of [A, E] arrays (one per name), and the steps SEF used.
+
+        deltas = None: SEF searches for stable steps (Ndelta trial steps per parameter, from step_grids, or from
+        delta_range where it names a parameter). deltas = a previous result: those steps are reused, no search.
+        The deviation coefficients are add_param_args entries, which SEF differentiates by name."""
         if deltas is None:
             delta_range = {**step_grids(names, vec), **(delta_range or {})} or None
         p, dev = split(vec)
-        wp = {("xI0" if n == "x0" else n): x for n, x in p.items()}
+        wp = {("xI0" if n == "x0" else n): x for n, x in p.items()}       # SEF's name for x0
         f1, fp, f2 = C.TEMPLATE_FLAGS
         apa = {"chi2": chi2, "1PA": f1, "evolve_primary": fp, "2PA": f2,
                "deviation_included": True, **dev}               # dict order = additional_args order
@@ -135,7 +161,7 @@ def build_point(Gd, sig_row, names, fixed=None):
 
 
 def evaluate(P, vec):
-    """Overlap, chi2 = <s-h|s-h> and lnL at one point."""
+    """At vec: overlap <s|h>/sqrt(<s|s><h|h>), chi2 = <s-h|s-h>, lnL = <s|h> - <h|h>/2, and the SNRs of s and h."""
     inner, s = P["inner"], P["s"]
     h = P["make_h"](vec)
     ss, hh, sh = inner(s, s), inner(h, h), inner(s, h)

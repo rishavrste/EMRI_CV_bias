@@ -22,6 +22,6 @@ singularity exec --nv -e \
 bash -lc "
     source /home/svu/e1583490/bias_inference_emri/.venv/bin/activate
     cd $D/fisher
-    python -u -c 'import few; print(few.__file__)' > $LOG 2>&1
+    python -u -c 'import few, stableemrifisher.fisher.stablederivative as s; print(few.__file__); print(s.__file__)' > $LOG 2>&1
     python -u fisher_at_best.py --templates $(echo $TEMPLATES | tr - " ") --points $(echo $POINTS | tr - " ") $STEPS_ARG >> $LOG 2>&1
 "

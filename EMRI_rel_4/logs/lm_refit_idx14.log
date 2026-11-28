@@ -1,0 +1,29 @@
+/home/svu/e1583490/packages_to_install/SuperKludge_r/src/few/__init__.py /home/svu/e1583490/packages_to_install/StableEMRIFisher/stableemrifisher/__init__.py
+SuperKludge_r branch: rel_4
+startup
+[EMRI] T=2.5 yr dt=10.0 s drop_dc=True use_gpu=True gen={'inspiral_kwargs': None, 'sum_kwargs': {'pad_output': True, 'odd_len': True, 'force_backend': 'cuda12x'}, 'mode_selector_kwargs': None, 'tdi_chan': 'AET'}
+[START refit lm T=2.5 free_fit idx14] O=0.999997981019 chi2=1.616667e-03 rho_s=19.999959
+waveform shape: (2, 7889537)
+Computing SNR for parameters: (1000426.9437986811, 9.997410505491015, 0.900009178672978, 9.047253812106236, 0.30000307909253954, 1.0, 14.134243467540808, 1.0471877140197248, 0.7854262498838683, 0.6283185307179586, 0.5235987755982988, 0.10606184700933112, 0.2, 0.2926501558976216, 0.95, False, False, False, True, 161.9370707077635, 180.3911055839204, 71.2926751875822, 82.19950657867979)
+Waveform Generated. SNR: 19.998698014078002
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+Time taken to compute stable deltas is 50.54155492782593 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 4.825172424316406 seconds
+    LM refit lm T=2.5 free_fit idx14 it   0 lam=3.3e-04 ov=0.999997981019 chi2=1.616667e-03 rel=8.7e-06
+waveform shape: (2, 7889537)
+Computing SNR for parameters: (1000426.9437986955, 9.997410505495555, 0.9000091786697457, 9.04725381210583, 0.30000307908131113, 1.0, 14.134243467540808, 1.047188185957604, 0.7854262213812098, 0.6283185307179586, 0.5235987755982988, 0.10606225761148708, 0.2, 0.2926492999148849, 0.95, False, False, False, True, 161.9370710109141, 180.39102950395284, 71.29267443381659, 82.19950696824179)
+Waveform Generated. SNR: 19.998694134007426
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 5.455973148345947 seconds
+    LM refit lm T=2.5 free_fit idx14 it   1 lam=3.3e+07 ov=0.999997981049 chi2=1.616653e-03 rel=2.2e-10
+[DONE refit lm T=2.5 free_fit idx14] O 0.999997981019 -> 0.999997981049  chi2 1.616667e-03 -> 1.616653e-03  iters=2 accepted=2 stop=rel_tol  69.2 s
+theta_final = m1=1000426.9437986955, m2=9.997410505495555, a=0.9000091786697457, p0=9.04725381210583, e0=0.30000307908131113, qS=1.0471881859576035, phiS=0.7854262213812102, Phi_phi0=0.10606225761148859, Phi_r0=0.2926492999148855, c_p=161.9370710109141, c_e=180.39102950395286, c_Omphi=71.29267443381659, c_Omr=82.19950696824179
+bias        = m1=+426.944, m2=-0.00258949, a=+9.17867e-06, p0=-0.00118605, e0=+3.07908e-06, qS=-9.36524e-06, phiS=+2.8058e-05, Phi_phi0=+0.00606226, Phi_r0=-0.0073507
+[refit idx14] O=0.999997981049 vs free fit 0.999997981019

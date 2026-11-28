@@ -1,0 +1,27 @@
+/home/svu/e1583490/packages_to_install/SuperKludge_r/src/few/__init__.py /home/svu/e1583490/packages_to_install/StableEMRIFisher/stableemrifisher/__init__.py
+SuperKludge_r branch: rel_4
+startup
+[EMRI] T=2.5 yr dt=10.0 s drop_dc=True use_gpu=True gen={'inspiral_kwargs': None, 'sum_kwargs': {'pad_output': True, 'odd_len': True, 'force_backend': 'cuda12x'}, 'mode_selector_kwargs': None, 'tdi_chan': 'AET'}
+[START refit lm T=2.5 free_fit idx18] O=0.999999974840 chi2=2.029688e-05 rho_s=19.999999
+waveform shape: (2, 7889537)
+Computing SNR for parameters: (1000115.8971167849, 10.000326836065472, 0.49995812827961117, 9.941608037893655, 0.39999895143985253, 1.0, 10.065969264365489, 1.0472022158028709, 0.7853993406857535, 0.6283185307179586, 0.5235987755982988, 0.10101302429639304, 0.2, 0.2992932765297063, 0.95, False, False, False, True, 55.5827565809397, 67.77939515123101, 40.56605214890953, 42.76049135133046)
+Waveform Generated. SNR: 20.00040889139856
+calculating stable deltas...
+Time taken to compute stable deltas is 50.32087540626526 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.686134576797485 seconds
+    LM refit lm T=2.5 free_fit idx18 it   0 lam=3.3e+06 ov=0.999999974840 chi2=2.029688e-05 rel=3.4e-05
+waveform shape: (2, 7889537)
+Computing SNR for parameters: (1000115.8971167849, 10.000326836065472, 0.49995812827961117, 9.941608037893655, 0.39999895143985253, 1.0, 10.065969264365489, 1.0472022158028615, 0.7853993406857585, 0.6283185307179586, 0.5235987755982988, 0.10101302429643409, 0.2, 0.29929327652975335, 0.95, False, False, False, True, 55.58275658093974, 67.77939515123147, 40.566052148909556, 42.760491351330536)
+Waveform Generated. SNR: 20.000408891367087
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 5.3803088665008545 seconds
+    LM refit lm T=2.5 free_fit idx18 it   1 lam=1.0e+08 ov=0.999999974840 chi2=2.029619e-05 rel=0.0e+00
+[DONE refit lm T=2.5 free_fit idx18] O 0.999999974840 -> 0.999999974840  chi2 2.029688e-05 -> 2.029619e-05  iters=2 accepted=1 stop=lambda_exhausted  75.9 s
+theta_final = m1=1000115.8971167849, m2=10.000326836065472, a=0.49995812827961117, p0=9.941608037893655, e0=0.39999895143985253, qS=1.0472022158028615, phiS=0.7853993406857585, Phi_phi0=0.10101302429643409, Phi_r0=0.29929327652975335, c_p=55.58275658093974, c_e=67.77939515123147, c_Omphi=40.566052148909556, c_Omr=42.760491351330536
+bias        = m1=+115.897, m2=+0.000326836, a=-4.18717e-05, p0=+6.9127e-05, e0=-1.04856e-06, qS=+4.66461e-06, phiS=+1.17729e-06, Phi_phi0=+0.00101302, Phi_r0=-0.000706723
+[refit idx18] O=0.999999974840 vs free fit 0.999999974840

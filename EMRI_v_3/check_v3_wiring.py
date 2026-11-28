@@ -1,12 +1,16 @@
-"""Checks of the deviation in flux.py on SuperKludge_r branch PN_v_3, now REL5_1 (it was V3 for job 713215).
+"""Does flux.py on SuperKludge_r branch PN_v_3 add exactly the REL5_1 deviation of forms_v3.py?
 
-    1. flux.py rates : deviation_terms(p, rates_0pa) equals eta X_0PA (c_X v + K v^4) over a (p, e) grid
-    2. GR limit      : deviation_included = 1 with all coefficients 0 gives the 0PA trajectory exactly
-    3. flux vs class : the REL5_1 trajectory through flux.py equals forms_v3's own DevFlux with the same x
-    4. 0PA shape     : the forms_v3 REL DevFlux adds eta * 0PA rate * R, checked at one point against rates_0pa
-    5. f = 0 basis   : forms_v3.build_basis(0) equals check_models/fit_forms.build_basis()
+    1. rates          deviation_terms(p, rates_0pa) = eta X_0PA (c_X v + K v^4) on a (p, e) grid
+    2. GR limit       deviation on with every coefficient 0 gives the 0PA trajectory exactly
+    3. flux vs class  the REL5_1 trajectory through flux.py equals the one from forms_v3.make_dev_flux
+    4. 0PA-relative   make_dev_flux adds eta * 0PA rate * (c_X v + K v^4), at one point
+
+Needs branch PN_v_3 (LEAD7_CO's flux.py carries a different deviation; its own check is
+EMRI_LEAD7_LM/logs/check_model.log). The check of the SVD basis moved to ../EMRI_SVD_RUN.
 Run:  python check_v3_wiring.py > logs/check_v3_wiring.log
 """
+import subprocess
+
 import numpy as np
 
 import forms_v3 as V
@@ -42,7 +46,7 @@ def check_rates(forms):
 def check_trajectories(forms):
     from few.trajectory.ode.flux import SuperKludgeFlux
     t = np.linspace(0, 2.5 * 3.15581e7, 200)
-    args = lambda dev, c=(): [INJ["chi2"], 0, 0, 0, dev, *c, *[0.0] * (5 - len(c))]
+    args = lambda dev, c=(): [INJ["chi2"], 0, 0, 0, dev, *c, *[0.0] * (5 - len(c))]   # noqa: E731
     off = V.phases(INJ, SuperKludgeFlux, args(0), t)
     on0 = V.phases(INJ, SuperKludgeFlux, args(1), t)
     d = max(abs(off[0][-1] - on0[0][-1]), abs(off[1][-1] - on0[1][-1]))
@@ -56,33 +60,25 @@ def check_trajectories(forms):
 
 def check_rel(forms):
     x = np.array([1.0, 2.0, 3.0, 4.0, 5.0])
-    cls = V.make_dev_flux(forms["REL5_1"], x)
-    fl = cls()
+    fl = V.make_dev_flux(forms["REL5_1"], x)()
     fl.add_fixed_parameters(INJ["m1"], INJ["m2"], INJ["a"], [INJ["chi2"], 0, 0, 0, 0])
     p, e = 10.0, 0.2
-    y = np.array([p, e, 1.0, 0.0, 0.0])
-    got = fl(y).copy()[list(V.SLOTS)]
+    got = fl(np.array([p, e, 1.0, 0.0, 0.0])).copy()[list(V.SLOTS)]
     base = V.rates_0pa(INJ["m1"], INJ["m2"], INJ["a"], INJ["chi2"], np.array([p]), np.array([e]))[:, 0]
     want = base * (1 + fl.massratio * np.einsum("k,kc->c", x, V.design(forms["REL5_1"], np.array([p ** -0.5]))[..., 0]))
     err = np.max(np.abs(got - want) / np.abs(want))
     report("0PA-relative", err < 1e-12, f"max relative difference = {err:.2e}")
 
 
-def check_basis():
-    import fit_forms
-    ref, _, _ = fit_forms.build_basis()
-    ours, _ = V.build_basis(0.0)
-    err = np.max(np.abs(ours[:4] - ref[:4]))
-    report("f = 0 basis", err < 1e-10, f"max |forms_v3 - fit_forms| = {err:.2e}")
-
-
 def main():
-    V.branch_check()
-    forms = V.make_forms({0.0: V.build_basis(0.0)[0]})
+    branch = subprocess.run(["git", "-C", str(V.SUPERKLUDGE), "branch", "--show-current"],
+                            capture_output=True, text=True).stdout.strip()
+    if branch != "PN_v_3":
+        raise SystemExit(f"SuperKludge_r is on {branch!r}; this check needs PN_v_3")
+    forms = V.make_forms()
     check_rates(forms)
     check_trajectories(forms)
     check_rel(forms)
-    check_basis()
     print(f"{sum(RESULTS)}/{len(RESULTS)} pass", flush=True)
 
 

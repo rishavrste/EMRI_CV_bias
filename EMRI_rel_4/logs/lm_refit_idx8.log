@@ -1,0 +1,19 @@
+/home/svu/e1583490/packages_to_install/SuperKludge_r/src/few/__init__.py /home/svu/e1583490/packages_to_install/StableEMRIFisher/stableemrifisher/__init__.py
+SuperKludge_r branch: rel_4
+startup
+[EMRI] T=2.5 yr dt=10.0 s drop_dc=True use_gpu=True gen={'inspiral_kwargs': None, 'sum_kwargs': {'pad_output': True, 'odd_len': True, 'force_backend': 'cuda12x'}, 'mode_selector_kwargs': None, 'tdi_chan': 'AET'}
+[START refit lm T=2.5 free_fit idx8] O=0.999999973560 chi2=2.270604e-05 rho_s=20.000000
+waveform shape: (2, 7889537)
+Computing SNR for parameters: (1000092.8776945497, 10.001108555091099, 0.49992896792684904, 9.984128115120637, 0.1999885225899643, 1.0, 9.562565344089377, 1.0472128974735497, 0.7854152900609557, 0.6283185307179586, 0.5235987755982988, 0.10041815145927124, 0.2, 0.2986991200701073, 0.95, False, False, False, True, 43.18154908194043, 69.80309000048268, 42.9145349095178, 43.94548024627672)
+Waveform Generated. SNR: 20.001246703680337
+calculating stable deltas...
+Time taken to compute stable deltas is 48.0416305065155 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.585475444793701 seconds
+    LM refit lm T=2.5 free_fit idx8 it   0 lam=1.0e+08 ov=0.999999973560 chi2=2.270604e-05 rel=0.0e+00
+[DONE refit lm T=2.5 free_fit idx8] O 0.999999973560 -> 0.999999973560  chi2 2.270604e-05 -> 2.270604e-05  iters=1 accepted=0 stop=lambda_exhausted  63.6 s
+theta_final = m1=1000092.8776945497, m2=10.001108555091099, a=0.49992896792684904, p0=9.984128115120637, e0=0.1999885225899643, qS=1.0472128974735497, phiS=0.7854152900609557, Phi_phi0=0.10041815145927124, Phi_r0=0.2986991200701073, c_p=43.18154908194043, c_e=69.80309000048268, c_Omphi=42.9145349095178, c_Omr=43.94548024627672
+bias        = m1=+92.8777, m2=+0.00110856, a=-7.10321e-05, p0=+0.000305065, e0=-1.14774e-05, qS=+1.53463e-05, phiS=+1.71267e-05, Phi_phi0=+0.000418151, Phi_r0=-0.00130088
+[refit idx8] O=0.999999973560 vs free fit 0.999999973560

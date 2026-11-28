@@ -1,0 +1,19 @@
+/home/svu/e1583490/packages_to_install/SuperKludge_r/src/few/__init__.py /home/svu/e1583490/packages_to_install/StableEMRIFisher/stableemrifisher/__init__.py
+SuperKludge_r branch: rel_4
+startup
+[EMRI] T=2.5 yr dt=10.0 s drop_dc=True use_gpu=True gen={'inspiral_kwargs': None, 'sum_kwargs': {'pad_output': True, 'odd_len': True, 'force_backend': 'cuda12x'}, 'mode_selector_kwargs': None, 'tdi_chan': 'AET'}
+[START refit lm T=2.5 free_fit idx3] O=0.999999977103 chi2=1.838131e-05 rho_s=20.000000
+waveform shape: (2, 7889537)
+Computing SNR for parameters: (1000119.8449261202, 10.000498022103374, 0.49994703032051974, 9.98776831388669, 0.09998683617025841, 1.0, 9.414980595910297, 1.0472150227669472, 0.7854286054517956, 0.6283185307179586, 0.5235987755982988, 0.09986931016158325, 0.2, 0.29827962199917324, 0.95, False, False, False, True, 57.711124776342345, 92.92750690202733, 44.035648434658825, 46.172559200638695)
+Waveform Generated. SNR: 20.000251496858343
+calculating stable deltas...
+Time taken to compute stable deltas is 46.68188261985779 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.442622423171997 seconds
+    LM refit lm T=2.5 free_fit idx3 it   0 lam=1.0e+08 ov=0.999999977103 chi2=1.838131e-05 rel=0.0e+00
+[DONE refit lm T=2.5 free_fit idx3] O 0.999999977103 -> 0.999999977103  chi2 1.838131e-05 -> 1.838131e-05  iters=1 accepted=0 stop=lambda_exhausted  61.7 s
+theta_final = m1=1000119.8449261202, m2=10.000498022103374, a=0.49994703032051974, p0=9.98776831388669, e0=0.09998683617025841, qS=1.0472150227669472, phiS=0.7854286054517956, Phi_phi0=0.09986931016158325, Phi_r0=0.29827962199917324, c_p=57.711124776342345, c_e=92.92750690202733, c_Omphi=44.035648434658825, c_Omr=46.172559200638695
+bias        = m1=+119.845, m2=+0.000498022, a=-5.29697e-05, p0=+0.000126376, e0=-1.31638e-05, qS=+1.74716e-05, phiS=+3.04421e-05, Phi_phi0=-0.00013069, Phi_r0=-0.00172038
+[refit idx3] O=0.999999977103 vs free fit 0.999999977103

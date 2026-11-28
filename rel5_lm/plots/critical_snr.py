@@ -13,7 +13,7 @@ import numpy as np
 from matplotlib.colors import LogNorm, TwoSlopeNorm
 from scipy import stats
 
-from .common import DIV, SEQ, TITLE, heat, save
+from .common import BETTER, FITS_NOTE, FORM, SEQ, TITLE, headline, heat, save
 from .data import TAGS, grid, load_points
 
 SNR0 = 20.0
@@ -39,11 +39,22 @@ def figure(pts, kind, cl):
     for ax, ref in zip(axes[3:], ("0pa", "pn")):
         g = maps["rel5"] / maps[ref]
         lim = np.abs(np.log10(g)).max()
-        heat(ax, fig, np.log10(g), np.vectorize(lambda v: f"{v:.3g}×")(g), DIV, TwoSlopeNorm(0.0, -lim, lim),
-             f"ρ_crit REL5_1 / {TAGS[ref]}", "log10 ratio")
-    what = ("D over (m1, m2, a, p0, e0), others marginalised" if kind == "nD"
-            else "worst |b/σ| over (m1, m2, a, p0, e0), others marginalised")
-    fig.suptitle(f"{TITLE}\n{kind} critical SNR at {cl:.0%} CL: {what}", x=0.01, ha="left")
+        heat(ax, fig, np.log10(g), np.vectorize(lambda v: f"{v:.3g}×")(g), BETTER, TwoSlopeNorm(0.0, -lim, lim),
+             f"ρ_crit {FORM} / ρ_crit {TAGS[ref]}", "log10 ratio  (> 0: higher ρ_crit with " + FORM + ")")
+    z = stats.norm.ppf(0.5 + cl / 2)
+    D_cl = np.sqrt(stats.chi2.ppf(cl, 5))
+    how = ([f"ρ_crit = 20 D_CL / D,  D² = bᵀ Σ⁻¹ b over b = (m1, m2, a, p0, e0) bias, Σ = that 5 × 5 block of the "
+            f"template's own inverse Fisher at SNR 20 (all other parameters, coefficients included, marginalised);",
+            f"D_CL = {D_cl:.3g} = sqrt of the {cl:.0%} quantile of χ² with 5 degrees of freedom."] if kind == "nD" else
+           [f"ρ_crit = 20 z_CL / max_i |b_i| / σ_i over i = m1, m2, a, p0, e0 (σ_i marginal: every other parameter, "
+            f"coefficients included, marginalised); z_CL = {z:.3g} (two-sided Gaussian {cl:.0%}). Coefficients never in the max."])
+    headline(fig, f"{TITLE}: {kind} critical SNR at {cl:.0%} CL",
+             *how,
+             "ρ_crit is the SNR above which the systematic bias leaves the statistical CL region: higher is better "
+             "(the template stays unbiased for louder sources). One colour scale for the three ρ_crit maps.",
+             f"Ratio panels: ρ_crit({FORM}) / ρ_crit(ref) > 1 (blue): {FORM} stays unbiased to a higher SNR. A higher "
+             "ρ_crit can come from a smaller bias or from a larger σ (see extra_dof/).",
+             FITS_NOTE)
     return fig
 
 
