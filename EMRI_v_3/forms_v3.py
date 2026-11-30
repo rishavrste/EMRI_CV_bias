@@ -136,6 +136,9 @@ FORMS = {
     "REL5_1": ("0pa", per_rate(V1) + [every(V4)]),                    # c_X v + K v^4: EMRI_REL5_LM / IMRI_REL5_LM
     "REL4_1": ("0pa", per_rate(V1)),                                  # c_X v (REL5_1 without K): EMRI_rel_4
     "REL8_1": ("0pa", per_rate(V1) + per_rate(V4)),
+    # v and v^3 on pdot and edot only, no frequency deviation (2026-11-29). Coefficients (c_p1, c_p3, c_e1, c_e3):
+    #   pdot += eta pdot_0PA (c_p1 v + c_p3 v^3),   edot += eta edot_0PA (c_e1 v + c_e3 v^3)
+    "REL4_PE13": ("0pa", [unit(0, V1), unit(0, V3), unit(1, V1), unit(1, V3)]),
     # REL5_1 with the v terms shifted to vanish at the start of the track (v0 = p0^-1/2 of the template)
     "REL5_1S": ("0pa", [unit(k, lambda v, v0: v - v0) for k in range(4)] + [every(lambda v, v0: v ** 4)], "v0"),
     "REL5_1S2": ("0pa", [unit(k, lambda v, v0: v - v0) for k in range(4)] + [every(lambda v, v0: v ** 4 - v0 ** 4)],
