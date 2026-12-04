@@ -1,0 +1,822 @@
+/home/svu/e1583490/packages_to_install/SuperKludge_r/src/few/__init__.py /home/svu/e1583490/packages_to_install/StableEMRIFisher/stableemrifisher/__init__.py
+SuperKludge_r branch: 1PA_rel_4
+startup
+[IMRI] T=1.0 yr dt=10.0 s drop_dc=True use_gpu=True gen={'inspiral_kwargs': None, 'sum_kwargs': {'pad_output': True, 'odd_len': True, 'force_backend': 'cuda12x'}, 'mode_selector_kwargs': None, 'tdi_chan': 'AET'}
+[START full lm T=1.0 seed idx8] O=0.962749601416 chi2=2.975148e+01 rho_s=20.000000
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (1000000.0, 1000.0, 0.5, 23.72498880054052, 0.2, 1.0, 67.00164144043758, 1.0471975511965976, 0.7853981633974483, 0.6283185307179586, 0.5235987755982988, 0.1, 0.2, 0.3, 0.95, True, False, False, True, 0.0, 0.0, 0.0, 0.0)
+Waveform Generated. SNR: 19.966466967197437
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+plunging! t_interp:  31558139.99999999 t_traj:  31553643.089014232
+plunging! t_interp:  31558139.99999999 t_traj:  31534239.473062847
+plunging! t_interp:  31558139.99999999 t_traj:  31547008.61541495
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 71.43958759307861 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.231564998626709 seconds
+    LM full lm T=1.0 seed idx8 it   0 lam=1.1e-06 ov=0.962749601416 chi2=2.975148e+01 rel=2.4e-01
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.595687118, 999.9979139937744, 0.5000001657123979, 23.724984231196636, 0.20000355577245857, 1.0, 67.00164144043758, 1.0412503882745017, 0.7995888931414034, 0.6283185307179586, 0.5235987755982988, 0.09271636994747862, 0.2, 0.30971272327645033, 0.9516260163861379, True, False, False, True, 0.05161235309213009, 0.01136188233055256, -0.0017673761286282651, -0.8107125534078042)
+Waveform Generated. SNR: 19.764612087708084
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.9403252601623535 seconds
+    LM full lm T=1.0 seed idx8 it   1 lam=1.1e-06 ov=0.971545947309 chi2=2.255074e+01 rel=4.7e-01
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.6470871291, 999.9985615978161, 0.5000006708734229, 23.724985869369622, 0.20000253095045503, 1.0, 67.00164144043758, 1.0404167553606216, 0.7947944978909196, 0.6283185307179586, 0.5235987755982988, 0.08546154076554359, 0.2, 0.3115460162491872, 0.9513379604517069, True, False, False, True, 0.29931586821761846, -0.0021776140944519216, -0.0005542472136756921, -1.6393469895125672)
+Waveform Generated. SNR: 19.83139229928654
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.975672960281372 seconds
+    LM full lm T=1.0 seed idx8 it   2 lam=1.1e-06 ov=0.985022677348 chi2=1.190928e+01 rel=4.8e-01
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.5717121284, 999.9990671601216, 0.5000008114843063, 23.724986477175957, 0.20000173242815977, 1.0, 67.00164144043758, 1.0436594151736078, 0.7897998839008606, 0.6283185307179586, 0.5235987755982988, 0.09030585612188642, 0.2, 0.30414027925525816, 0.9512106589776095, True, False, False, True, 0.0006953222282612415, 0.006152682463583295, -0.0005694464848644077, -2.643039961725017)
+Waveform Generated. SNR: 19.94117025238018
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+plunging! t_interp:  31558139.999999993 t_traj:  31553617.57434236
+plunging! t_interp:  31558139.999999993 t_traj:  31534213.981534857
+plunging! t_interp:  31558139.999999993 t_traj:  31546983.113723706
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+Time taken to compute stable deltas is 71.10169434547424 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 6.254544496536255 seconds
+    LM full lm T=1.0 seed idx8 it   3 lam=3.8e-07 ov=0.992282185545 chi2=6.159551e+00 rel=9.6e-01
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.6865649531, 999.9990020855072, 0.4999983215933998, 23.72498767108864, 0.20000107381154167, 1.0, 67.00164144043758, 1.046486159004377, 0.788736497573067, 0.6283185307179586, 0.5235987755982988, 0.09423730649186446, 0.2, 0.3010625129839393, 0.950878065910228, True, False, False, True, 0.0006953029673574758, 0.006171358343735085, 0.01250154127879509, 1.3166989905179523)
+Waveform Generated. SNR: 19.956592343810712
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.891218662261963 seconds
+    LM full lm T=1.0 seed idx8 it   4 lam=1.7e-07 ov=0.999713095917 chi2=2.309093e-01 rel=9.1e-01
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.7733083278, 999.9993208384124, 0.49999894988401317, 23.724988197311294, 0.20000063292694253, 1.0, 67.00164144043758, 1.0472175220346305, 0.7855417490116826, 0.6283185307179586, 0.5235987755982988, 0.10028812902278934, 0.2, 0.30051796438144895, 0.9507227318542207, True, False, False, True, 0.000691621442750166, 0.006153565528586729, 0.012118147922578844, 1.3330918070060314)
+Waveform Generated. SNR: 19.99727710532882
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 6.896530628204346 seconds
+    LM full lm T=1.0 seed idx8 it   5 lam=2.7e-07 ov=0.999974239498 chi2=2.061301e-02 rel=6.9e-02
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.8617175551, 999.9997514548633, 0.4999996999562216, 23.72498856729423, 0.2000002400110129, 1.0, 67.00164144043758, 1.0471940448897192, 0.7854175037188585, 0.6283185307179586, 0.5235987755982988, 0.1003686440073866, 0.2, 0.3001117748232173, 0.9505838455517543, True, False, False, True, 0.0006891166393151946, 0.0061490567073600455, 0.01225819616858152, 0.6962439561288388)
+Waveform Generated. SNR: 19.99886377828127
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+plunging! t_interp:  31558139.999999993 t_traj:  31553626.998719253
+plunging! t_interp:  31558139.999999993 t_traj:  31534223.394688617
+plunging! t_interp:  31558139.999999993 t_traj:  31546992.53100031
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 70.620032787323 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 6.217007160186768 seconds
+    LM full lm T=1.0 seed idx8 it   6 lam=2.4e-07 ov=0.999976021819 chi2=1.918275e-02 rel=7.4e-01
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9047224692, 999.9999815417691, 0.500000138575406, 23.724988719547127, 0.20000007711027998, 1.0, 67.00164144043758, 1.0471929367989359, 0.7854100334751244, 0.6283185307179586, 0.5235987755982988, 0.10016362704104037, 0.2, 0.29981813355553394, 0.9505180097509729, True, False, False, True, 0.001620723240315602, 0.00611785058046139, 0.017444675855394377, 0.2855151534303265)
+Waveform Generated. SNR: 19.999398900862662
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.912301063537598 seconds
+    LM full lm T=1.0 seed idx8 it   7 lam=1.3e-07 ov=0.999993743236 chi2=5.005622e-03 rel=8.9e-01
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9164414858, 1000.0000472719767, 0.5000002854724986, 23.72498871284936, 0.20000003647841552, 1.0, 67.00164144043758, 1.0471974523529242, 0.7854021563403796, 0.6283185307179586, 0.5235987755982988, 0.10019010991685737, 0.2, 0.29976230087473077, 0.9504955204242166, True, False, False, True, 0.0016421466772947738, 0.006123660376010809, 0.012374031510999264, 0.16190794108649287)
+Waveform Generated. SNR: 19.999795701462013
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.9371044635772705 seconds
+    LM full lm T=1.0 seed idx8 it   8 lam=4.7e-08 ov=0.999999283133 chi2=5.735295e-04 rel=9.3e-01
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9306985105, 1000.0001136894907, 0.5000004172458224, 23.72498867497422, 0.19999998485753065, 1.0, 67.00164144043758, 1.047197481990795, 0.785399780573518, 0.6283185307179586, 0.5235987755982988, 0.10018197226745214, 0.2, 0.2997063014470391, 0.9504621858996282, True, False, False, True, 0.0013371938881267089, 0.0061285741745496424, 0.008969638837804083, 0.052690912189335956)
+Waveform Generated. SNR: 19.999941009318697
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+plunging! t_interp:  31558139.999999996 t_traj:  31553626.53858388
+plunging! t_interp:  31558139.999999996 t_traj:  31534222.936463363
+plunging! t_interp:  31558139.999999996 t_traj:  31546992.071922462
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 71.11257743835449 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.219602823257446 seconds
+    LM full lm T=1.0 seed idx8 it   9 lam=4.7e-08 ov=0.999999950238 chi2=3.981317e-05 rel=4.6e-01
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9316109398, 1000.0001328528606, 0.5000004661229349, 23.72498847471366, 0.19999997193243574, 1.0, 67.00164144043758, 1.0471980563844387, 0.785398822767216, 0.6283185307179586, 0.5235987755982988, 0.10015137891105558, 0.2, 0.29970236278105866, 0.9504018276637484, True, False, False, True, 0.001346580371996076, 0.006131247286732207, 0.041088326112788266, 0.052699625762987506)
+Waveform Generated. SNR: 20.000020237473663
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.868016958236694 seconds
+    LM full lm T=1.0 seed idx8 it  10 lam=8.1e-04 ov=0.999999972930 chi2=2.165619e-05 rel=5.0e-02
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.931620609, 1000.0001327875201, 0.5000004661054971, 23.724988474847542, 0.1999999713143816, 1.0, 67.00164144043758, 1.0471983000655947, 0.7853978321128641, 0.6283185307179586, 0.5235987755982988, 0.10014732239740876, 0.2, 0.2996764489920317, 0.9504017831500104, True, False, False, True, 0.001346984155739448, 0.006131163477015354, 0.041454259570083425, 0.05270283848635375)
+Waveform Generated. SNR: 20.00003183893249
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.930750370025635 seconds
+    LM full lm T=1.0 seed idx8 it  11 lam=8.5e-04 ov=0.999999974286 chi2=2.057240e-05 rel=3.1e-01
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9316349197, 1000.0001327672792, 0.5000004658269415, 23.724988474978325, 0.19999997136041442, 1.0, 67.00164144043758, 1.0471983357279944, 0.7853979522206824, 0.6283185307179586, 0.5235987755982988, 0.10014267830747083, 0.2, 0.2996774458975081, 0.9504017373787669, True, False, False, True, 0.0013461474952863128, 0.006130932634502462, 0.041597821072523876, 0.052703412748046546)
+Waveform Generated. SNR: 20.000027131514052
+calculating stable deltas...
+plunging! t_interp:  31558139.999999993 t_traj:  31553626.514435604
+plunging! t_interp:  31558139.999999993 t_traj:  31534222.912193738
+plunging! t_interp:  31558139.999999993 t_traj:  31546992.04743232
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 71.33791255950928 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.223136901855469 seconds
+    LM full lm T=1.0 seed idx8 it  12 lam=2.8e-04 ov=0.999999982343 chi2=1.412633e-05 rel=9.4e-01
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.931683449, 1000.0001326022486, 0.5000004666463616, 23.724988475617618, 0.1999999711624046, 1.0, 67.00164144043758, 1.0471980106615124, 0.7853980845833058, 0.6283185307179586, 0.5235987755982988, 0.10014757494406529, 0.2, 0.2996831346505314, 0.9504015852336759, True, False, False, True, 0.003966316821168629, -0.005785167667450862, 0.04444943029945338, 0.05425039634394887)
+Waveform Generated. SNR: 20.000004178678335
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.917219161987305 seconds
+    LM full lm T=1.0 seed idx8 it  13 lam=2.7e+00 ov=0.999999998936 chi2=8.509477e-07 rel=1.3e-01
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9316851167, 1000.0001325979679, 0.5000004666720435, 23.72498847563848, 0.19999997117521137, 1.0, 67.00164144043758, 1.0471974484345479, 0.7853984535802514, 0.6283185307179586, 0.5235987755982988, 0.10014732650575514, 0.2, 0.29968262524656464, 0.9504015804116892, True, False, False, True, 0.00405333438360684, -0.00638920852214517, 0.04437063545481454, 0.05421715068016284)
+Waveform Generated. SNR: 19.99999625352382
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.8917765617370605 seconds
+    LM full lm T=1.0 seed idx8 it  14 lam=2.7e+00 ov=0.999999999079 chi2=7.366725e-07 rel=3.3e-02
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9316858443, 1000.0001325958451, 0.5000004666852462, 23.724988475647905, 0.1999999711782173, 1.0, 67.00164144043758, 1.0471971772818973, 0.7853985992521467, 0.6283185307179586, 0.5235987755982988, 0.1001475279131088, 0.2, 0.29968248572128003, 0.9504015782704793, True, False, False, True, 0.004062330576114727, -0.006871766149923365, 0.0443741459536304, 0.05420796781789405)
+Waveform Generated. SNR: 19.999991321820215
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+plunging! t_interp:  31558139.99999999 t_traj:  31553626.528367493
+plunging! t_interp:  31558139.99999999 t_traj:  31534222.925984483
+plunging! t_interp:  31558139.99999999 t_traj:  31546992.061305996
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 70.57753419876099 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.199481725692749 seconds
+    LM full lm T=1.0 seed idx8 it  15 lam=1.9e+00 ov=0.999999999109 chi2=7.125331e-07 rel=2.1e-02
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9316863674, 1000.000132594215, 0.500000466695561, 23.72498847565481, 0.19999997117936222, 1.0, 67.00164144043758, 1.0471970214731972, 0.7853986853707675, 0.6283185307179586, 0.5235987755982988, 0.10014779093770405, 0.2, 0.299682256734942, 0.950401576716094, True, False, False, True, 0.004039582295162176, -0.006847472086574484, 0.044399421785953366, 0.05424444423799038)
+Waveform Generated. SNR: 19.999990622618498
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.858777761459351 seconds
+    LM full lm T=1.0 seed idx8 it  16 lam=6.2e-01 ov=0.999999999128 chi2=6.976143e-07 rel=3.5e-02
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9316865546, 1000.0001325932493, 0.500000466702256, 23.724988475657764, 0.19999997117603008, 1.0, 67.00164144043758, 1.0471970276895743, 0.785398660262011, 0.6283185307179586, 0.5235987755982988, 0.1001483237885872, 0.2, 0.29968164187173935, 0.9504015761040014, True, False, False, True, 0.004021002828204212, -0.0068545528416984625, 0.04444513555783184, 0.05449349521689582)
+Waveform Generated. SNR: 19.99999056943669
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.889155387878418 seconds
+    LM full lm T=1.0 seed idx8 it  17 lam=6.2e-01 ov=0.999999999158 chi2=6.734507e-07 rel=1.6e-02
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9316871118, 1000.00013259063, 0.5000004667203454, 23.724988475666244, 0.1999999711689317, 1.0, 67.00164144043758, 1.0471972245032635, 0.7853985268313979, 0.6283185307179586, 0.5235987755982988, 0.1001494811586152, 0.2, 0.2996809382888806, 0.9504015743187068, True, False, False, True, 0.003975110235276537, -0.006873915310181313, 0.044594777983603694, 0.05390045708219745)
+Waveform Generated. SNR: 19.999992795624333
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+plunging! t_interp:  31558139.999999993 t_traj:  31553626.529071085
+plunging! t_interp:  31558139.999999993 t_traj:  31534222.926837772
+plunging! t_interp:  31558139.999999993 t_traj:  31546992.062281787
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+Time taken to compute stable deltas is 70.68429851531982 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.158609628677368 seconds
+    LM full lm T=1.0 seed idx8 it  18 lam=2.1e+03 ov=0.999999999171 chi2=6.629831e-07 rel=7.3e-03
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9316871123, 1000.0001325906288, 0.5000004667203525, 23.72498847566625, 0.1999999711689349, 1.0, 67.00164144043758, 1.0471972244185923, 0.7853985269056232, 0.6283185307179586, 0.5235987755982988, 0.1001494811053836, 0.2, 0.2996809381102133, 0.9504015743174107, True, False, False, True, 0.003975109139122357, -0.00687391532650628, 0.04459476038892669, 0.05390034636035631)
+Waveform Generated. SNR: 19.999992629200506
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 6.903024673461914 seconds
+    LM full lm T=1.0 seed idx8 it  19 lam=6.8e+04 ov=0.999999999177 chi2=6.581251e-07 rel=8.8e-03
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9316871123, 1000.0001325906288, 0.5000004667203527, 23.72498847566625, 0.19999997116893498, 1.0, 67.00164144043758, 1.0471972244165597, 0.7853985269073439, 0.6283185307179586, 0.5235987755982988, 0.10014948110499128, 0.2, 0.299680938106573, 0.9504015743173787, True, False, False, True, 0.003975109161063778, -0.0068739153075729285, 0.0445947601022713, 0.053900355683494106)
+Waveform Generated. SNR: 19.99999202651399
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.904137849807739 seconds
+    LM full lm T=1.0 seed idx8 it  20 lam=2.3e+07 ov=0.999999999185 chi2=6.523126e-07 rel=2.5e-04
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9316871123, 1000.0001325906288, 0.5000004667203527, 23.72498847566625, 0.19999997116893498, 1.0, 67.00164144043758, 1.0471972244165693, 0.785398526907336, 0.6283185307179586, 0.5235987755982988, 0.10014948110501522, 0.2, 0.2996809381065756, 0.9504015743173788, True, False, False, True, 0.003975109161212335, -0.006873915307573162, 0.044594760104148215, 0.0539003556890962)
+Waveform Generated. SNR: 19.99999202553373
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+plunging! t_interp:  31558139.99999999 t_traj:  31553626.52911946
+plunging! t_interp:  31558139.99999999 t_traj:  31534222.92680424
+plunging! t_interp:  31558139.99999999 t_traj:  31546992.062554326
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 71.1081383228302 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.220922470092773 seconds
+    LM full lm T=1.0 seed idx8 it  21 lam=1.0e+08 ov=0.999999999185 chi2=6.521475e-07 rel=0.0e+00
+[DONE full lm T=1.0 seed idx8] O 0.962749601416 -> 0.999999999185  chi2 2.975148e+01 -> 6.521475e-07  iters=22 accepted=21 stop=lambda_exhausted  747.6 s
+theta_final = m1=999999.9316871123, m2=1000.0001325906288, a=0.5000004667203527, p0=23.72498847566625, e0=0.19999997116893498, qS=1.0471972244165693, phiS=0.785398526907336, Phi_phi0=0.10014948110501522, Phi_r0=0.2996809381065756, chi2=0.9504015743173788, c_p=0.003975109161212335, c_e=-0.006873915307573162, c_Omphi=0.044594760104148215, c_Omr=0.0539003556890962
+bias        = m1=-0.0683129, m2=+0.000132591, a=+4.6672e-07, p0=-3.24874e-07, e0=-2.88311e-08, qS=-3.2678e-07, phiS=+3.6351e-07, Phi_phi0=+0.000149481, Phi_r0=-0.000319062, chi2=+0.000401574
+[full idx8] O=0.999999999185 vs 0PA floor 0.999999999976: did not work
+[IMRI] T=0.95 yr dt=10.0 s drop_dc=True use_gpu=True gen={'inspiral_kwargs': None, 'sum_kwargs': {'pad_output': True, 'odd_len': True, 'force_backend': 'cuda12x'}, 'mode_selector_kwargs': None, 'tdi_chan': 'AET'}
+[START ladder lm_T0.95 T=0.95 seed idx8] O=0.997419888643 chi2=4.173985e-01 rho_s=8.993624
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (1000000.0, 1000.0, 0.5, 23.72498880054052, 0.2, 1.0, 67.00164144043758, 1.0471975511965976, 0.7853981633974483, 0.6283185307179586, 0.5235987755982988, 0.1, 0.2, 0.3, 0.95, True, False, False, True, 0.0, 0.0, 0.0, 0.0)
+Waveform Generated. SNR: 8.993891907962528
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 42.71046257019043 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 3.8934123516082764 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it   0 lam=3.3e-07 ov=0.997419888643 chi2=4.173985e-01 rel=1.0e+00
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (1000000.0207477633, 1000.0006873967372, 0.4999998509576737, 23.724989584082387, 0.19999932944104246, 1.0, 67.00164144043758, 1.0474767306774548, 0.785063014609361, 0.6283185307179586, 0.5235987755982988, 0.10004608571112204, 0.2, 0.29920562320291594, 0.9499943698332048, True, False, False, True, -5.6112485920064874e-05, -1.1750789258289795e-05, -0.08288465761095916, 0.090519061203763)
+Waveform Generated. SNR: 8.991983210522074
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.5335705280303955 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it   1 lam=1.1e-07 ov=0.999996478526 chi2=5.722574e-04 rel=1.0e+00
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (999999.9055508029, 1000.0000633064808, 0.5000002126921529, 23.72498814938226, 0.1999999928638149, 1.0, 67.00164144043758, 1.0471989754741018, 0.7853976551980674, 0.6283185307179586, 0.5235987755982988, 0.10004457692083053, 0.2, 0.299880197908107, 0.9502981046541664, True, False, False, True, -5.7388245107367894e-05, -9.249475083577798e-06, -0.08074099797970394, 0.08633842841574542)
+Waveform Generated. SNR: 8.993619561422411
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.5054709911346436 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it   2 lam=1.1e-07 ov=0.999999997643 chi2=3.813199e-07 rel=4.4e-01
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (999999.9196283099, 1000.0000291714523, 0.5000002546442409, 23.724987607696875, 0.200000016603625, 1.0, 67.00164144043758, 1.0471984076861303, 0.7853993508536878, 0.6283185307179586, 0.5235987755982988, 0.10006531682708784, 0.2, 0.29992096076237423, 0.9502656903164707, True, False, False, True, -5.615772504124115e-05, -9.542212732991231e-06, -0.0791889071770298, 0.0867414936544061)
+Waveform Generated. SNR: 8.99362529984423
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+Time taken to compute stable deltas is 42.50517559051514 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 3.886889934539795 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it   3 lam=3.7e-08 ov=0.999999998679 chi2=2.136662e-07 rel=7.4e-01
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (999999.9402645447, 1000.0000496358108, 0.5000004133423952, 23.724987123279988, 0.20000000335950216, 1.0, 67.00164144043758, 1.0471981610114833, 0.7853989264388157, 0.6283185307179586, 0.5235987755982988, 0.1000523895959049, 0.2, 0.2999119997652038, 0.9502130525901001, True, False, False, True, -5.609159077275932e-05, -1.9898440476543394e-05, -0.04308383703177168, 0.012780928881204232)
+Waveform Generated. SNR: 8.993624177999688
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.538232326507568 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it   4 lam=4.5e-05 ov=0.999999999658 chi2=5.529222e-08 rel=1.2e-01
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (999999.9408071238, 1000.0000495458098, 0.5000003985961777, 23.724987126842322, 0.20000000553677605, 1.0, 67.00164144043758, 1.0471979748569507, 0.7853990247746858, 0.6283185307179586, 0.5235987755982988, 0.1000512440256304, 0.2, 0.2999184806621889, 0.9502115707258785, True, False, False, True, -5.601406138015653e-05, -3.885824748673338e-06, -0.0017655975046145106, 0.06798436325416274)
+Waveform Generated. SNR: 8.993627169653475
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.519771575927734 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it   5 lam=5.1e-03 ov=0.999999999698 chi2=4.888215e-08 rel=1.0e-01
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (999999.9408201583, 1000.0000493884488, 0.5000003995012169, 23.724987127069816, 0.2000000053244521, 1.0, 67.00164144043758, 1.0471978891765734, 0.7853999952028324, 0.6283185307179586, 0.5235987755982988, 0.1000570534823044, 0.2, 0.29991802530829736, 0.9502115208318999, True, False, False, True, -5.601775007266035e-05, -4.682881318610531e-07, -0.0006477537423347855, 0.06840229645964914)
+Waveform Generated. SNR: 8.99362741123837
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+Time taken to compute stable deltas is 42.78700542449951 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 3.8697383403778076 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it   6 lam=1.7e-02 ov=0.999999999729 chi2=4.391644e-08 rel=2.9e-01
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (999999.9408198944, 1000.0000493803506, 0.5000003995580328, 23.724987127070914, 0.2000000053028542, 1.0, 67.00164144043758, 1.0471980048162237, 0.7853997515725781, 0.6283185307179586, 0.5235987755982988, 0.10005724264313402, 0.2, 0.2999182173275419, 0.9502115207646484, True, False, False, True, 3.929837930651348e-05, 0.00013711829931442368, -0.0005490819103292218, 0.06860800591531063)
+Waveform Generated. SNR: 8.99362544815225
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 4.5372633934021 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it   7 lam=1.7e-01 ov=0.999999999806 chi2=3.135353e-08 rel=4.7e-02
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (999999.9408171428, 1000.000049389308, 0.500000399496715, 23.72498712703397, 0.20000000528764095, 1.0, 67.00164144043758, 1.0471980441265376, 0.7853997813520749, 0.6283185307179586, 0.5235987755982988, 0.10005750814243809, 0.2, 0.29991781958084046, 0.9502115289550165, True, False, False, True, 6.85502934773935e-05, 0.00014317592495861664, -0.0006279012527816564, 0.06861497307367385)
+Waveform Generated. SNR: 8.993625135637474
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 4.517218828201294 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it   8 lam=5.6e-01 ov=0.999999999815 chi2=2.989350e-08 rel=2.8e-02
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (999999.9408167999, 1000.0000493909948, 0.5000003994846226, 23.724987127028967, 0.20000000528685707, 1.0, 67.00164144043758, 1.0471980849399563, 0.7853997527690267, 0.6283185307179586, 0.5235987755982988, 0.10005750784910407, 0.2, 0.2999176464812436, 0.9502115300300854, True, False, False, True, 7.726563162040713e-05, 0.00014495354381534109, -0.0006333752893897726, 0.06855594947269089)
+Waveform Generated. SNR: 8.99362501323171
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 42.74864459037781 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 3.892975330352783 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it   9 lam=1.9e+01 ov=0.999999999820 chi2=2.906741e-08 rel=1.2e-02
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (999999.9408167751, 1000.0000493910899, 0.5000003994839799, 23.72498712702863, 0.20000000528675357, 1.0, 67.00164144043758, 1.0471980848497084, 0.7853997527963028, 0.6283185307179586, 0.5235987755982988, 0.1000575098813548, 0.2, 0.299917645259238, 0.9502115301051254, True, False, False, True, 7.726578134102449e-05, 0.0001449415672130263, -0.0006333982636054675, 0.06855540514470014)
+Waveform Generated. SNR: 8.993625523170698
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 4.53082537651062 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it  10 lam=6.3e+04 ov=0.999999999823 chi2=2.871474e-08 rel=1.5e-03
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (999999.9408167751, 1000.0000493910899, 0.5000003994839797, 23.72498712702863, 0.20000000528675355, 1.0, 67.00164144043758, 1.0471980848498947, 0.7853997527959256, 0.6283185307179586, 0.5235987755982988, 0.10005750988195702, 0.2, 0.2999176452583056, 0.9502115301051552, True, False, False, True, 7.726578132140182e-05, 0.00014494156926813038, -0.0006333982767970456, 0.06855540518502928)
+Waveform Generated. SNR: 8.993625505905655
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.552056074142456 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it  11 lam=2.1e+05 ov=0.999999999823 chi2=2.867065e-08 rel=2.1e-02
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (999999.9408167751, 1000.0000493910899, 0.5000003994839796, 23.72498712702863, 0.20000000528675352, 1.0, 67.00164144043758, 1.0471980848498295, 0.7853997527958899, 0.6283185307179586, 0.5235987755982988, 0.10005750988233662, 0.2, 0.29991764525833065, 0.9502115301051682, True, False, False, True, 7.726578134410996e-05, 0.00014494156977438972, -0.0006333982785570785, 0.06855540525073105)
+Waveform Generated. SNR: 8.993625346355966
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+Time taken to compute stable deltas is 42.97704219818115 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 3.8738210201263428 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it  12 lam=6.9e+06 ov=0.999999999827 chi2=2.805931e-08 rel=3.3e-07
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (999999.9408167751, 1000.0000493910899, 0.5000003994839796, 23.72498712702863, 0.20000000528675352, 1.0, 67.00164144043758, 1.0471980848498308, 0.785399752795888, 0.6283185307179586, 0.5235987755982988, 0.1000575098823409, 0.2, 0.2999176452583237, 0.9502115301051685, True, False, False, True, 7.726578134448918e-05, 0.00014494156977461472, -0.0006333982785591187, 0.06855540524770874)
+Waveform Generated. SNR: 8.993625346358549
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 4.521860122680664 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it  13 lam=2.3e+07 ov=0.999999999827 chi2=2.805930e-08 rel=8.4e-07
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (999999.9408167751, 1000.0000493910899, 0.5000003994839796, 23.72498712702863, 0.20000000528675352, 1.0, 67.00164144043758, 1.0471980848498312, 0.7853997527958875, 0.6283185307179586, 0.5235987755982988, 0.10005750988234217, 0.2, 0.2999176452583216, 0.9502115301051686, True, False, False, True, 7.726578134449632e-05, 0.00014494156977466418, -0.000633398278559583, 0.06855540524688643)
+Waveform Generated. SNR: 8.993625346356888
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 4.505818605422974 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it  14 lam=3.3e+07 ov=0.999999999827 chi2=2.805928e-08 rel=2.8e-07
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (999999.9408167751, 1000.0000493910899, 0.5000003994839796, 23.72498712702863, 0.20000000528675352, 1.0, 67.00164144043758, 1.0471980848498315, 0.785399752795887, 0.6283185307179586, 0.5235987755982988, 0.10005750988234306, 0.2, 0.29991764525832015, 0.9502115301051686, True, False, False, True, 7.726578134439233e-05, 0.00014494156977469806, -0.0006333982785598933, 0.0685554052464076)
+Waveform Generated. SNR: 8.993625346356916
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 42.798065423965454 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 3.875866651535034 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it  15 lam=3.3e+07 ov=0.999999999827 chi2=2.805927e-08 rel=1.3e-07
+waveform shape: (2, 2998024)
+Computing SNR for parameters: (999999.9408167751, 1000.0000493910899, 0.5000003994839796, 23.72498712702863, 0.20000000528675352, 1.0, 67.00164144043758, 1.0471980848498317, 0.7853997527958866, 0.6283185307179586, 0.5235987755982988, 0.10005750988234395, 0.2, 0.2999176452583187, 0.9502115301051686, True, False, False, True, 7.726578134466437e-05, 0.000144941570310203, -0.0006333982785599834, 0.06855540524550695)
+Waveform Generated. SNR: 8.993625346356033
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.544094800949097 seconds
+    LM ladder lm_T0.95 T=0.95 seed idx8 it  16 lam=1.0e+08 ov=0.999999999827 chi2=2.805927e-08 rel=0.0e+00
+[DONE ladder lm_T0.95 T=0.95 seed idx8] O 0.997419888643 -> 0.999999999827  chi2 4.173985e-01 -> 2.805927e-08  iters=17 accepted=16 stop=lambda_exhausted  352.4 s
+theta_final = m1=999999.9408167751, m2=1000.0000493910899, a=0.5000003994839796, p0=23.72498712702863, e0=0.20000000528675352, qS=1.0471980848498317, phiS=0.7853997527958866, Phi_phi0=0.10005750988234395, Phi_r0=0.2999176452583187, chi2=0.9502115301051686, c_p=7.726578134466437e-05, c_e=0.000144941570310203, c_Omphi=-0.0006333982785599834, c_Omr=0.06855540524550695
+bias        = m1=-0.0591832, m2=+4.93911e-05, a=+3.99484e-07, p0=-1.67351e-06, e0=+5.28675e-09, qS=+5.33653e-07, phiS=+1.5894e-06, Phi_phi0=+5.75099e-05, Phi_r0=-8.23547e-05, chi2=+0.00021153
+[IMRI] T=0.975 yr dt=10.0 s drop_dc=True use_gpu=True gen={'inspiral_kwargs': None, 'sum_kwargs': {'pad_output': True, 'odd_len': True, 'force_backend': 'cuda12x'}, 'mode_selector_kwargs': None, 'tdi_chan': 'AET'}
+[START ladder lm_T0.975 T=0.975 T0.95_final idx8] O=0.999999999504 chi2=1.147788e-07 rho_s=10.751863
+waveform shape: (2, 3076919)
+Computing SNR for parameters: (999999.9408167751, 1000.0000493910899, 0.5000003994839796, 23.72498712702863, 0.20000000528675352, 1.0, 67.00164144043758, 1.0471980848498317, 0.7853997527958866, 0.6283185307179586, 0.5235987755982988, 0.10005750988234395, 0.2, 0.2999176452583187, 0.9502115301051686, True, False, False, True, 7.726578134466437e-05, 0.000144941570310203, -0.0006333982785599834, 0.06855540524550695)
+Waveform Generated. SNR: 10.751864931612365
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 47.6155788898468 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.266326427459717 seconds
+    LM ladder lm_T0.975 T=0.975 T0.95_final idx8 it   0 lam=1.5e-03 ov=0.999999999504 chi2=1.147788e-07 rel=5.1e-02
+waveform shape: (2, 3076919)
+Computing SNR for parameters: (999999.940833449, 1000.0000495988986, 0.5000003989786671, 23.72498712698685, 0.20000000654716765, 1.0, 67.00164144043758, 1.0471984384316375, 0.7853996550847545, 0.6283185307179586, 0.5235987755982988, 0.10007582092161817, 0.2, 0.29988128340996406, 0.9502115140841274, True, False, False, True, 6.335214795583317e-05, 0.00016021884116408988, -0.0007727838281064233, 0.09824125202472225)
+Waveform Generated. SNR: 10.751865547929926
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.931069850921631 seconds
+    LM ladder lm_T0.975 T=0.975 T0.95_final idx8 it   1 lam=1.5e-02 ov=0.999999999529 chi2=1.088834e-07 rel=1.3e-01
+waveform shape: (2, 3076919)
+Computing SNR for parameters: (999999.9408369879, 1000.0000495978193, 0.5000003989288424, 23.724987127018558, 0.2000000065640478, 1.0, 67.00164144043758, 1.0471976916750176, 0.7854000904609703, 0.6283185307179586, 0.5235987755982988, 0.10007836580031468, 0.2, 0.2998806186952827, 0.9502115044249435, True, False, False, True, 6.12018305324681e-05, 0.0001536528348815194, -0.0007480655751579069, 0.10185885861501542)
+Waveform Generated. SNR: 10.75186623159638
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.901500225067139 seconds
+    LM ladder lm_T0.975 T=0.975 T0.95_final idx8 it   2 lam=5.0e-02 ov=0.999999999590 chi2=9.479074e-08 rel=2.8e-01
+waveform shape: (2, 3076919)
+Computing SNR for parameters: (999999.9408338269, 1000.0000496125562, 0.5000003988316304, 23.724987126972618, 0.20000000656201772, 1.0, 67.00164144043758, 1.0471979929651571, 0.7853997735061012, 0.6283185307179586, 0.5235987755982988, 0.10007837125143836, 0.2, 0.29988125951619965, 0.9502115143341973, True, False, False, True, 5.642271206551877e-05, 0.00015526343195251628, -0.0009107362816463962, 0.10064720342698422)
+Waveform Generated. SNR: 10.751864598019571
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 47.83900213241577 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 4.326092004776001 seconds
+    LM ladder lm_T0.975 T=0.975 T0.95_final idx8 it   3 lam=5.0e-02 ov=0.999999999704 chi2=6.853622e-08 rel=5.8e-02
+waveform shape: (2, 3076919)
+Computing SNR for parameters: (999999.940831372, 1000.0000496233554, 0.5000003987578302, 23.724987126936526, 0.20000000655378025, 1.0, 67.00164144043758, 1.0471979270065586, 0.7853997039231009, 0.6283185307179586, 0.5235987755982988, 0.10007895104899778, 0.2, 0.29988102593068366, 0.9502115219016538, True, False, False, True, 2.7751562402711582e-05, 0.00015552941435948613, -0.0009220627349244943, 0.10094049801643688)
+Waveform Generated. SNR: 10.751864824535124
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 5.058218717575073 seconds
+    LM ladder lm_T0.975 T=0.975 T0.95_final idx8 it   4 lam=1.7e+01 ov=0.999999999721 chi2=6.458251e-08 rel=1.2e-02
+waveform shape: (2, 3076919)
+Computing SNR for parameters: (999999.9408313999, 1000.0000496233582, 0.5000003987576911, 23.724987126936806, 0.20000000655423303, 1.0, 67.00164144043758, 1.0471979386559669, 0.7853996957102711, 0.6283185307179586, 0.5235987755982988, 0.10007893453456744, 0.2, 0.299880978750041, 0.9502115218296046, True, False, False, True, 2.7878335261119437e-05, 0.0001555191907695944, -0.0009220864716058568, 0.1009152352313579)
+Waveform Generated. SNR: 10.751864594511536
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.955877065658569 seconds
+    LM ladder lm_T0.975 T=0.975 T0.95_final idx8 it   5 lam=3.3e+07 ov=0.999999999724 chi2=6.380440e-08 rel=9.6e-05
+waveform shape: (2, 3076919)
+Computing SNR for parameters: (999999.9408313999, 1000.0000496233582, 0.5000003987576911, 23.724987126936806, 0.20000000655423303, 1.0, 67.00164144043758, 1.0471979386559729, 0.7853996957102678, 0.6283185307179586, 0.5235987755982988, 0.10007893453455784, 0.2, 0.2998809787500166, 0.9502115218296044, True, False, False, True, 2.787833511352178e-05, 0.00015551919077000912, -0.0009220864716500119, 0.10091523522080843)
+Waveform Generated. SNR: 10.751864594354043
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+Time taken to compute stable deltas is 47.78725242614746 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.232425928115845 seconds
+    LM ladder lm_T0.975 T=0.975 T0.95_final idx8 it   6 lam=1.1e+07 ov=0.999999999724 chi2=6.379830e-08 rel=4.1e-05
+waveform shape: (2, 3076919)
+Computing SNR for parameters: (999999.9408313999, 1000.0000496233582, 0.5000003987576911, 23.724987126936806, 0.20000000655423303, 1.0, 67.00164144043758, 1.0471979386559906, 0.7853996957102578, 0.6283185307179586, 0.5235987755982988, 0.10007893453452894, 0.2, 0.2998809787499434, 0.9502115218296042, True, False, False, True, 2.7878335129340033e-05, 0.00015551919077049726, -0.0009220864716498793, 0.10091523518425088)
+Waveform Generated. SNR: 10.751864594133464
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 5.01846718788147 seconds
+    LM ladder lm_T0.975 T=0.975 T0.95_final idx8 it   7 lam=1.7e+01 ov=0.999999999724 chi2=6.379568e-08 rel=2.4e-04
+waveform shape: (2, 3076919)
+Computing SNR for parameters: (999999.9408315492, 1000.0000496232827, 0.5000003987576542, 23.7249871269384, 0.20000000655632552, 1.0, 67.00164144043758, 1.047197980636731, 0.785399670217973, 0.6283185307179586, 0.5235987755982988, 0.10007886109157171, 0.2, 0.2998808066792852, 0.950211521432506, True, False, False, True, 2.78799565424316e-05, 0.00015551937096971218, -0.0009220862722875511, 0.10082745119589975)
+Waveform Generated. SNR: 10.751864593577345
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 4.924347639083862 seconds
+    LM ladder lm_T0.975 T=0.975 T0.95_final idx8 it   8 lam=1.0e+08 ov=0.999999999724 chi2=6.378017e-08 rel=0.0e+00
+[DONE ladder lm_T0.975 T=0.975 T0.95_final idx8] O 0.999999999504 -> 0.999999999724  chi2 1.147788e-07 -> 6.378017e-08  iters=9 accepted=8 stop=lambda_exhausted  206.2 s
+theta_final = m1=999999.9408315492, m2=1000.0000496232827, a=0.5000003987576542, p0=23.7249871269384, e0=0.20000000655632552, qS=1.047197980636731, phiS=0.785399670217973, Phi_phi0=0.10007886109157171, Phi_r0=0.2998808066792852, chi2=0.950211521432506, c_p=2.78799565424316e-05, c_e=0.00015551937096971218, c_Omphi=-0.0009220862722875511, c_Omr=0.10082745119589975
+bias        = m1=-0.0591685, m2=+4.96233e-05, a=+3.98758e-07, p0=-1.6736e-06, e0=+6.55633e-09, qS=+4.2944e-07, phiS=+1.50682e-06, Phi_phi0=+7.88611e-05, Phi_r0=-0.000119193, chi2=+0.000211521
+[IMRI] T=0.99 yr dt=10.0 s drop_dc=True use_gpu=True gen={'inspiral_kwargs': None, 'sum_kwargs': {'pad_output': True, 'odd_len': True, 'force_backend': 'cuda12x'}, 'mode_selector_kwargs': None, 'tdi_chan': 'AET'}
+[START ladder lm_T0.99 T=0.99 T0.975_final idx8] O=0.999999999452 chi2=1.939479e-07 rho_s=13.306242
+waveform shape: (2, 3124256)
+Computing SNR for parameters: (999999.9408315492, 1000.0000496232827, 0.5000003987576542, 23.7249871269384, 0.20000000655632552, 1.0, 67.00164144043758, 1.047197980636731, 0.785399670217973, 0.6283185307179586, 0.5235987755982988, 0.10007886109157171, 0.2, 0.2998808066792852, 0.950211521432506, True, False, False, True, 2.78799565424316e-05, 0.00015551937096971218, -0.0009220862722875511, 0.10082745119589975)
+Waveform Generated. SNR: 13.306238876793758
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 53.48298263549805 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 4.795235872268677 seconds
+    LM ladder lm_T0.99 T=0.99 T0.975_final idx8 it   0 lam=1.0e-02 ov=0.999999999452 chi2=1.939479e-07 rel=1.1e-01
+waveform shape: (2, 3124256)
+Computing SNR for parameters: (999999.9408376353, 1000.000049628831, 0.5000003988030394, 23.724987126991813, 0.20000000676948995, 1.0, 67.00164144043758, 1.0471979258233097, 0.7854002081601981, 0.6283185307179586, 0.5235987755982988, 0.10008604754116722, 0.2, 0.29984654496414515, 0.9502115071859129, True, False, False, True, 0.000918359782528824, 0.0005238334161654496, -0.0009212752755102447, 0.1282484632124389)
+Waveform Generated. SNR: 13.306236964613817
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 5.48933744430542 seconds
+    LM ladder lm_T0.99 T=0.99 T0.975_final idx8 it   1 lam=8.0e-02 ov=0.999999999511 chi2=1.733241e-07 rel=1.1e-01
+waveform shape: (2, 3124256)
+Computing SNR for parameters: (999999.940840481, 1000.0000496300179, 0.5000003987957321, 23.72498712701843, 0.2000000068464284, 1.0, 67.00164144043758, 1.0471982515980924, 0.7853999432601297, 0.6283185307179586, 0.5235987755982988, 0.10008400770921433, 0.2, 0.29984040036514154, 0.9502115001610457, True, False, False, True, 0.0009662457607882907, 0.0005743875327362503, -0.000921175562979688, 0.1285866100493476)
+Waveform Generated. SNR: 13.30623756383831
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 5.47569465637207 seconds
+    LM ladder lm_T0.99 T=0.99 T0.975_final idx8 it   2 lam=1.3e+02 ov=0.999999999564 chi2=1.545172e-07 rel=7.1e-04
+waveform shape: (2, 3124256)
+Computing SNR for parameters: (999999.940840367, 1000.0000496303361, 0.5000003987937778, 23.724987127016977, 0.2000000068456787, 1.0, 67.00164144043758, 1.0471982531457227, 0.78539992760921, 0.6283185307179586, 0.5235987755982988, 0.10008403032740612, 0.2, 0.29984040619997876, 0.9502115004939824, True, False, False, True, 0.0009692745840026027, 0.0005746908182943603, -0.0009211780178978754, 0.12859410130841767)
+Waveform Generated. SNR: 13.306237768476725
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 53.47440242767334 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 4.787130355834961 seconds
+    LM ladder lm_T0.99 T=0.99 T0.975_final idx8 it   3 lam=4.2e+04 ov=0.999999999564 chi2=1.544074e-07 rel=2.9e-03
+waveform shape: (2, 3124256)
+Computing SNR for parameters: (999999.9408403669, 1000.0000496303363, 0.5000003987937766, 23.724987127016977, 0.20000000684567823, 1.0, 67.00164144043758, 1.0471982531466344, 0.7853999275993688, 0.6283185307179586, 0.5235987755982988, 0.10008403034173415, 0.2, 0.29984040620397656, 0.9502115004941922, True, False, False, True, 0.0009692751288581902, 0.0005746903128405987, -0.0009211780214932914, 0.1285941047919416)
+Waveform Generated. SNR: 13.30623770177276
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 5.4958953857421875 seconds
+    LM ladder lm_T0.99 T=0.99 T0.975_final idx8 it   4 lam=9.7e+00 ov=0.999999999565 chi2=1.539542e-07 rel=1.9e-02
+waveform shape: (2, 3124256)
+Computing SNR for parameters: (999999.9408399262, 1000.0000496316302, 0.5000003987857944, 23.72498712701129, 0.20000000684317323, 1.0, 67.00164144043758, 1.0471982640875444, 0.7853998641676597, 0.6283185307179586, 0.5235987755982988, 0.10008410471369976, 0.2, 0.2998403704106736, 0.9502115017899159, True, False, False, True, 0.0009655161877348747, 0.0005743647958489349, -0.0009211723071786477, 0.12858842215425825)
+Waveform Generated. SNR: 13.306237933128669
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 5.485024452209473 seconds
+    LM ladder lm_T0.99 T=0.99 T0.975_final idx8 it   5 lam=4.8e+00 ov=0.999999999573 chi2=1.510911e-07 rel=1.3e-02
+waveform shape: (2, 3124256)
+Computing SNR for parameters: (999999.9408396091, 1000.0000496326085, 0.5000003987797266, 23.724987127007147, 0.20000000684165592, 1.0, 67.00164144043758, 1.047198276727782, 0.7853998164363507, 0.6283185307179586, 0.5235987755982988, 0.10008414740050724, 0.2, 0.2998403019915168, 0.9502115027289341, True, False, False, True, 0.0009684622845717283, 0.0005738048652860325, -0.0009211927642611105, 0.1285918944865255)
+Waveform Generated. SNR: 13.306238056588397
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 53.39405012130737 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.776325464248657 seconds
+    LM ladder lm_T0.99 T=0.99 T0.975_final idx8 it   6 lam=1.6e+02 ov=0.999999999579 chi2=1.491172e-07 rel=1.7e-03
+waveform shape: (2, 3124256)
+Computing SNR for parameters: (999999.9408396004, 1000.0000496326343, 0.5000003987795667, 23.724987127007033, 0.20000000684160824, 1.0, 67.00164144043758, 1.0471982769727621, 0.7853998151964569, 0.6283185307179586, 0.5235987755982988, 0.10008414878447582, 0.2, 0.29984030102017983, 0.9502115027545537, True, False, False, True, 0.0009684622305773335, 0.00057380494466434, -0.000921192031055561, 0.12859245701336722)
+Waveform Generated. SNR: 13.306237838213539
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 5.43719482421875 seconds
+    LM ladder lm_T0.99 T=0.99 T0.975_final idx8 it   7 lam=5.4e+03 ov=0.999999999580 chi2=1.488573e-07 rel=2.9e-03
+waveform shape: (2, 3124256)
+Computing SNR for parameters: (999999.9408396004, 1000.0000496326345, 0.5000003987795653, 23.724987127007033, 0.2000000068416083, 1.0, 67.00164144043758, 1.0471982769782104, 0.785399815186457, 0.6283185307179586, 0.5235987755982988, 0.10008414878149777, 0.2, 0.29984030096135095, 0.9502115027547249, True, False, False, True, 0.000968462230160547, 0.0005738049442617313, -0.0009211920348159136, 0.12859247692980544)
+Waveform Generated. SNR: 13.306237857267641
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is not positive semi-definite. Try lowering inspiral error tolerance or increasing the derivative order.
+Time taken to compute FM is 5.443918704986572 seconds
+    LM ladder lm_T0.99 T=0.99 T0.975_final idx8 it   8 lam=1.8e+03 ov=0.999999999581 chi2=1.484322e-07 rel=2.0e-03
+waveform shape: (2, 3124256)
+Computing SNR for parameters: (999999.9408396002, 1000.0000496326354, 0.5000003987795596, 23.72498712700703, 0.20000000684160774, 1.0, 67.00164144043758, 1.0471982769895485, 0.7853998151478576, 0.6283185307179586, 0.5235987755982988, 0.10008414879697171, 0.2, 0.2998403008235499, 0.9502115027555085, True, False, False, True, 0.0009684622275972528, 0.0005738049453035765, -0.000921191831679971, 0.12859242676374044)
+Waveform Generated. SNR: 13.306237960720349
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 53.464970111846924 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 4.77408766746521 seconds
+    LM ladder lm_T0.99 T=0.99 T0.975_final idx8 it   9 lam=3.3e+06 ov=0.999999999582 chi2=1.481309e-07 rel=1.3e-04
+waveform shape: (2, 3124256)
+Computing SNR for parameters: (999999.9408396002, 1000.0000496326354, 0.5000003987795596, 23.72498712700703, 0.20000000684160774, 1.0, 67.00164144043758, 1.047198276989559, 0.7853998151478121, 0.6283185307179586, 0.5235987755982988, 0.10008414879701576, 0.2, 0.2998403008234914, 0.9502115027555094, True, False, False, True, 0.0009684622276009244, 0.0005738049496090385, -0.0009211918281124272, 0.12859242675882424)
+Waveform Generated. SNR: 13.306237959384504
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 5.466598033905029 seconds
+    LM ladder lm_T0.99 T=0.99 T0.975_final idx8 it  10 lam=1.0e+08 ov=0.999999999582 chi2=1.481116e-07 rel=0.0e+00
+[DONE ladder lm_T0.99 T=0.99 T0.975_final idx8] O 0.999999999452 -> 0.999999999582  chi2 1.939479e-07 -> 1.481116e-07  iters=11 accepted=10 stop=lambda_exhausted  296.6 s
+theta_final = m1=999999.9408396002, m2=1000.0000496326354, a=0.5000003987795596, p0=23.72498712700703, e0=0.20000000684160774, qS=1.047198276989559, phiS=0.7853998151478121, Phi_phi0=0.10008414879701576, Phi_r0=0.2998403008234914, chi2=0.9502115027555094, c_p=0.0009684622276009244, c_e=0.0005738049496090385, c_Omphi=-0.0009211918281124272, c_Omr=0.12859242675882424
+bias        = m1=-0.0591604, m2=+4.96326e-05, a=+3.9878e-07, p0=-1.67353e-06, e0=+6.84161e-09, qS=+7.25793e-07, phiS=+1.65175e-06, Phi_phi0=+8.41488e-05, Phi_r0=-0.000159699, chi2=+0.000211503
+[IMRI] T=1.0 yr dt=10.0 s drop_dc=True use_gpu=True gen={'inspiral_kwargs': None, 'sum_kwargs': {'pad_output': True, 'odd_len': True, 'force_backend': 'cuda12x'}, 'mode_selector_kwargs': None, 'tdi_chan': 'AET'}
+[START ladder lm T=1.0 T0.99_final idx8] O=0.999999988764 chi2=8.988439e-06 rho_s=20.000000
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9408396002, 1000.0000496326354, 0.5000003987795596, 23.72498712700703, 0.20000000684160774, 1.0, 67.00164144043758, 1.047198276989559, 0.7853998151478121, 0.6283185307179586, 0.5235987755982988, 0.10008414879701576, 0.2, 0.2998403008234914, 0.9502115027555094, True, False, False, True, 0.0009684622276009244, 0.0005738049496090385, -0.0009211918281124272, 0.12859242675882424)
+Waveform Generated. SNR: 20.00000353048991
+calculating stable deltas...
+plunging! t_interp:  31558139.999999993 t_traj:  31553626.462793898
+plunging! t_interp:  31558139.999999993 t_traj:  31534222.859386362
+plunging! t_interp:  31558139.999999993 t_traj:  31546991.995523043
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 71.09253978729248 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.230740070343018 seconds
+    LM ladder lm T=1.0 T0.99_final idx8 it   0 lam=6.0e-05 ov=0.999999988764 chi2=8.988439e-06 rel=7.8e-01
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9400923615, 1000.0000499921027, 0.5000004263787916, 23.724987120657875, 0.20000000795616313, 1.0, 67.00164144043758, 1.0471981851592485, 0.7853980938755923, 0.6283185307179586, 0.5235987755982988, 0.10002329934395916, 0.2, 0.29975291730112913, 0.9502136495115618, True, False, False, True, 0.0009678029779585892, 0.0005765575460703259, -0.0016622166010937323, 0.1278215794514695)
+Waveform Generated. SNR: 20.000008792229703
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.927680492401123 seconds
+    LM ladder lm T=1.0 T0.99_final idx8 it   1 lam=4.3e-02 ov=0.999999997573 chi2=1.941922e-06 rel=3.1e-01
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.940098089, 1000.0000499850947, 0.5000004264440512, 23.724987120720442, 0.2000000081002997, 1.0, 67.00164144043758, 1.0471975588371865, 0.7854022330482484, 0.6283185307179586, 0.5235987755982988, 0.10002354567510689, 0.2, 0.29977250710729814, 0.9502136345037409, True, False, False, True, 0.0009678583802912044, 0.0005765154389281845, -0.001654623747211194, 0.127861493775624)
+Waveform Generated. SNR: 19.999946916401722
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.943042993545532 seconds
+    LM ladder lm T=1.0 T0.99_final idx8 it   2 lam=4.3e-01 ov=0.999999998340 chi2=1.330955e-06 rel=5.5e-02
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9400974854, 1000.0000499881884, 0.5000004264276754, 23.724987120711003, 0.20000000811474025, 1.0, 67.00164144043758, 1.0471980225983493, 0.7854023616521367, 0.6283185307179586, 0.5235987755982988, 0.10002317126312663, 0.2, 0.2997713903703195, 0.9502136365343987, True, False, False, True, 0.0009678529806921751, 0.0005764913323646593, -0.0016567112280766038, 0.12786373342968763)
+Waveform Generated. SNR: 19.999948289637903
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+plunging! t_interp:  31558139.999999996 t_traj:  31553626.493967596
+plunging! t_interp:  31558139.999999996 t_traj:  31534222.890461914
+plunging! t_interp:  31558139.999999996 t_traj:  31546992.02607194
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 71.26466464996338 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.17646861076355 seconds
+    LM ladder lm T=1.0 T0.99_final idx8 it   3 lam=5.0e-01 ov=0.999999998432 chi2=1.257413e-06 rel=9.0e-03
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9400971232, 1000.000049990563, 0.5000004264160386, 23.724987120704732, 0.2000000081299159, 1.0, 67.00164144043758, 1.0471981568516502, 0.785402507996981, 0.6283185307179586, 0.5235987755982988, 0.10002282902289689, 0.2, 0.29977376866610433, 0.9502136378513215, True, False, False, True, 0.0009924989399072235, 0.0005757249276741626, -0.0016567058418157754, 0.12642240673037972)
+Waveform Generated. SNR: 19.99994655132673
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.940958261489868 seconds
+    LM ladder lm T=1.0 T0.99_final idx8 it   4 lam=8.4e+00 ov=0.999999998446 chi2=1.246097e-06 rel=2.2e-03
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9400966127, 1000.0000499918694, 0.5000004264086351, 23.72498712069836, 0.20000000812620863, 1.0, 67.00164144043758, 1.0471982613559905, 0.7854024227407044, 0.6283185307179586, 0.5235987755982988, 0.1000230362161095, 0.2, 0.2997741049434652, 0.9502136393314834, True, False, False, True, 0.0012707603079616845, 0.0005757110435252302, -0.001658106457912934, 0.12664113416695857)
+Waveform Generated. SNR: 19.999948871455068
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.8847410678863525 seconds
+    LM ladder lm T=1.0 T0.99_final idx8 it   5 lam=2.8e+00 ov=0.999999998449 chi2=1.243382e-06 rel=1.7e-02
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.940096798, 1000.0000499915247, 0.5000004264107301, 23.724987120700515, 0.2000000081291297, 1.0, 67.00164144043758, 1.0471982176839019, 0.7854024764221356, 0.6283185307179586, 0.5235987755982988, 0.10002291867771473, 0.2, 0.29977408101943115, 0.9502136388179885, True, False, False, True, 0.0012671038724325523, 0.0005757106918569657, -0.001658337940004885, 0.12649789131241995)
+Waveform Generated. SNR: 19.999949051971768
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+plunging! t_interp:  31558139.99999999 t_traj:  31553626.4929001
+plunging! t_interp:  31558139.99999999 t_traj:  31534222.889561918
+plunging! t_interp:  31558139.99999999 t_traj:  31546992.025041666
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 71.18587064743042 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.1632795333862305 seconds
+    LM ladder lm T=1.0 T0.99_final idx8 it   6 lam=9.3e-01 ov=0.999999998476 chi2=1.221691e-06 rel=1.0e-02
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9400969764, 1000.000049991365, 0.5000004264119357, 23.72498712070238, 0.20000000813403085, 1.0, 67.00164144043758, 1.0471981864038489, 0.7854025499765068, 0.6283185307179586, 0.5235987755982988, 0.10002274044498599, 0.2, 0.2997741341245486, 0.9502136383549741, True, False, False, True, 0.0012671022546383098, 0.0005757213171313995, -0.0016540849264718397, 0.12648587029551286)
+Waveform Generated. SNR: 19.999947136758603
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.969129323959351 seconds
+    LM ladder lm T=1.0 T0.99_final idx8 it   7 lam=3.1e+04 ov=0.999999998492 chi2=1.208952e-06 rel=3.6e-04
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9400969764, 1000.000049991365, 0.5000004264119354, 23.72498712070238, 0.2000000081340308, 1.0, 67.00164144043758, 1.047198186407732, 0.7854025499744969, 0.6283185307179586, 0.5235987755982988, 0.10002274044834682, 0.2, 0.2997741341332236, 0.9502136383550149, True, False, False, True, 0.0012671022546634383, 0.0005757213020549394, -0.0016540846999343684, 0.1264858652664464)
+Waveform Generated. SNR: 19.99994751406303
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.923675298690796 seconds
+    LM ladder lm T=1.0 T0.99_final idx8 it   8 lam=3.3e+07 ov=0.999999998493 chi2=1.208521e-06 rel=8.7e-05
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.9400969764, 1000.000049991365, 0.5000004264119354, 23.72498712070238, 0.2000000081340308, 1.0, 67.00164144043758, 1.0471981864077269, 0.7854025499745022, 0.6283185307179586, 0.5235987755982988, 0.10002274044833638, 0.2, 0.29977413413322435, 0.9502136383550149, True, False, False, True, 0.0012671022546639449, 0.0005757213020549474, -0.0016540846998883724, 0.1264858652654848)
+Waveform Generated. SNR: 19.999947521449528
+The optimal source SNR is <= 20. The Fisher approximation may not be valid!
+calculating stable deltas...
+plunging! t_interp:  31558139.99999999 t_traj:  31553626.492751557
+plunging! t_interp:  31558139.99999999 t_traj:  31534222.890399408
+plunging! t_interp:  31558139.99999999 t_traj:  31546992.02537702
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 70.96551966667175 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.209819793701172 seconds
+    LM ladder lm T=1.0 T0.99_final idx8 it   9 lam=1.0e+08 ov=0.999999998493 chi2=1.208416e-06 rel=0.0e+00
+[DONE ladder lm T=1.0 T0.99_final idx8] O 0.999999988764 -> 0.999999998493  chi2 8.988439e-06 -> 1.208416e-06  iters=10 accepted=9 stop=lambda_exhausted  370.7 s
+theta_final = m1=999999.9400969764, m2=1000.000049991365, a=0.5000004264119354, p0=23.72498712070238, e0=0.2000000081340308, qS=1.0471981864077269, phiS=0.7854025499745022, Phi_phi0=0.10002274044833638, Phi_r0=0.29977413413322435, chi2=0.9502136383550149, c_p=0.0012671022546639449, c_e=0.0005757213020549474, c_Omphi=-0.0016540846998883724, c_Omr=0.1264858652654848
+bias        = m1=-0.059903, m2=+4.99914e-05, a=+4.26412e-07, p0=-1.67984e-06, e0=+8.13403e-09, qS=+6.35211e-07, phiS=+4.38658e-06, Phi_phi0=+2.27404e-05, Phi_r0=-0.000225866, chi2=+0.000213638

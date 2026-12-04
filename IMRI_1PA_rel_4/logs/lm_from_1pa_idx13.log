@@ -1,0 +1,25 @@
+/home/svu/e1583490/packages_to_install/SuperKludge_r/src/few/__init__.py /home/svu/e1583490/packages_to_install/StableEMRIFisher/stableemrifisher/__init__.py
+SuperKludge_r branch: 1PA_rel_4
+startup
+[IMRI] T=1.0 yr dt=10.0 s drop_dc=True use_gpu=True gen={'inspiral_kwargs': None, 'sum_kwargs': {'pad_output': True, 'odd_len': True, 'force_backend': 'cuda12x'}, 'mode_selector_kwargs': None, 'tdi_chan': 'AET'}
+[START from_1pa lm T=1.0 1pa_best idx13] O=0.999999999977 chi2=1.888158e-08 rho_s=20.000000
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (999999.940947402, 1000.0000401283755, 0.500001360843538, 23.625105431953546, 0.3000000045444316, 1.0, 70.13467231616428, 1.0471975511965976, 0.7853981633974483, 0.6283185307179586, 0.5235987755982988, 0.09997260400587477, 0.2, 0.30000305510953634, 0.9483552731802707, True, False, False, True, 0.0, 0.0, 0.0, 0.0)
+Waveform Generated. SNR: 20.000012961585135
+calculating stable deltas...
+plunging! t_interp:  31558139.99999999 t_traj:  31553991.77411356
+plunging! t_interp:  31558139.99999999 t_traj:  31534534.788505822
+plunging! t_interp:  31558139.99999999 t_traj:  31547321.787385907
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 72.6772096157074 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.26969051361084 seconds
+[DONE from_1pa lm T=1.0 1pa_best idx13] O 0.999999999977 -> 0.999999999977  chi2 1.888158e-08 -> 1.888158e-08  iters=1 accepted=0 stop=overlap_target  80.8 s
+theta_final = m1=999999.940947402, m2=1000.0000401283755, a=0.500001360843538, p0=23.625105431953546, e0=0.3000000045444316, qS=1.0471975511965976, phiS=0.7853981633974483, Phi_phi0=0.09997260400587477, Phi_r0=0.30000305510953634, chi2=0.9483552731802707, c_p=0.0, c_e=0.0, c_Omphi=0.0, c_Omr=0.0
+bias        = m1=-0.0590526, m2=+4.01284e-05, a=+1.36084e-06, p0=-1.05203e-05, e0=+4.54443e-09, qS=+0, phiS=+0, Phi_phi0=-2.7396e-05, Phi_r0=+3.05511e-06, chi2=-0.00164473
+[from_1pa idx13] O=0.999999999977 vs floor 0.999999999977

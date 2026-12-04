@@ -1,0 +1,28 @@
+/home/svu/e1583490/packages_to_install/SuperKludge_r/src/few/__init__.py /home/svu/e1583490/packages_to_install/StableEMRIFisher/stableemrifisher/__init__.py
+SuperKludge_r branch: 1PA_rel_4
+startup
+[IMRI] T=1.0 yr dt=10.0 s drop_dc=True use_gpu=True gen={'inspiral_kwargs': None, 'sum_kwargs': {'pad_output': True, 'odd_len': True, 'force_backend': 'cuda12x'}, 'mode_selector_kwargs': None, 'tdi_chan': 'AET'}
+[START from_1pa lm T=1.0 1pa_best idx4] O=0.999999999991 chi2=7.809162e-09 rho_s=20.000000
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (1000000.01392121, 1000.000038387727, 0.9000005039704806, 23.347102646971123, 0.09999999615891951, 1.0, 86.18237482063395, 1.0471975511965976, 0.7853981633974483, 0.6283185307179586, 0.5235987755982988, 0.09999544187026778, 0.2, 0.3000680584427103, 0.9491359178169655, True, False, False, True, 0.0, 0.0, 0.0, 0.0)
+Waveform Generated. SNR: 20.00002026176365
+calculating stable deltas...
+plunging! t_interp:  31558139.999999993 t_traj:  31548780.42292467
+plunging! t_interp:  31558139.999999993 t_traj:  31555081.977819122
+plunging! t_interp:  31558139.999999993 t_traj:  31530574.195554454
+plunging! t_interp:  31558139.999999993 t_traj:  31542941.488908567
+plunging! t_interp:  31558139.999999993 t_traj:  31555312.41487357
+plunging! t_interp:  31558139.999999993 t_traj:  31554652.241170797
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 74.36953830718994 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.478465795516968 seconds
+[DONE from_1pa lm T=1.0 1pa_best idx4] O 0.999999999991 -> 0.999999999991  chi2 7.809162e-09 -> 7.809162e-09  iters=1 accepted=0 stop=overlap_target  82.9 s
+theta_final = m1=1000000.01392121, m2=1000.000038387727, a=0.9000005039704806, p0=23.347102646971123, e0=0.09999999615891951, qS=1.0471975511965976, phiS=0.7853981633974483, Phi_phi0=0.09999544187026778, Phi_r0=0.3000680584427103, chi2=0.9491359178169655, c_p=0.0, c_e=0.0, c_Omphi=0.0, c_Omr=0.0
+bias        = m1=+0.0139212, m2=+3.83877e-05, a=+5.0397e-07, p0=-5.63356e-06, e0=-3.84108e-09, qS=+0, phiS=+0, Phi_phi0=-4.55813e-06, Phi_r0=+6.80584e-05, chi2=-0.000864082
+[from_1pa idx4] O=0.999999999991 vs floor 0.999999999991

@@ -1,0 +1,33 @@
+/home/svu/e1583490/packages_to_install/SuperKludge_r/src/few/__init__.py /home/svu/e1583490/packages_to_install/StableEMRIFisher/stableemrifisher/__init__.py
+SuperKludge_r branch: 1PA_rel_4
+[arm from_1pa] overlap target 1 - 1.0e-10
+startup
+[IMRI] T=1.0 yr dt=10.0 s drop_dc=True use_gpu=True gen={'inspiral_kwargs': None, 'sum_kwargs': {'pad_output': True, 'odd_len': True, 'force_backend': 'cuda12x'}, 'mode_selector_kwargs': None, 'tdi_chan': 'AET'}
+[START from_1pa lm T=1.0 1pa_best idx21] O=0.999999999767 chi2=1.870458e-07 rho_s=20.000000
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (1000001.8177407956, 999.9995553857066, -0.49999290726263035, 24.44367514687625, 0.4999999380095355, 1.0, 43.25876461744529, 1.0471975511965976, 0.7853981633974483, 0.6283185307179586, 0.5235987755982988, 0.09993035668550172, 0.2, 0.30003639877037896, 0.9509723922450627, True, False, False, True, 0.0, 0.0, 0.0, 0.0)
+Waveform Generated. SNR: 20.00001610921823
+calculating stable deltas...
+plunging! t_interp:  31558139.999999993 t_traj:  31553449.667445086
+minimum relative error is greater than 1% for c_p. Fisher may be unstable!
+minimum relative error is greater than 1% for c_e. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omphi. Fisher may be unstable!
+minimum relative error is greater than 1% for c_Omr. Fisher may be unstable!
+Time taken to compute stable deltas is 67.07466459274292 seconds
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 5.903715372085571 seconds
+    LM from_1pa lm T=1.0 1pa_best idx21 it   0 lam=3.3e+06 ov=0.999999999767 chi2=1.870458e-07 rel=1.6e-08
+waveform shape: (2, 3155814)
+Computing SNR for parameters: (1000001.8177407956, 999.9995553857066, -0.49999290726263035, 24.44367514687625, 0.4999999380095355, 1.0, 43.25876461744529, 1.0471975511965987, 0.7853981633975159, 0.6283185307179586, 0.5235987755982988, 0.09993035668550708, 0.2, 0.3000363987703829, 0.9509723922450627, True, False, False, True, 1.8899167790600408e-13, 2.1336371596413403e-14, -1.443550018396846e-16, -8.183647361943266e-13)
+Waveform Generated. SNR: 20.000016109225218
+calculating Fisher matrix...
+Finished derivatives
+Calculated Fisher is *atleast* positive-definite.
+Time taken to compute FM is 6.611710071563721 seconds
+    LM from_1pa lm T=1.0 1pa_best idx21 it   1 lam=1.0e+08 ov=0.999999999767 chi2=1.870458e-07 rel=0.0e+00
+[DONE from_1pa lm T=1.0 1pa_best idx21] O 0.999999999767 -> 0.999999999767  chi2 1.870458e-07 -> 1.870458e-07  iters=2 accepted=1 stop=lambda_exhausted  90.3 s
+theta_final = m1=1000001.8177407956, m2=999.9995553857066, a=-0.49999290726263035, p0=24.44367514687625, e0=0.4999999380095355, qS=1.0471975511965987, phiS=0.7853981633975159, Phi_phi0=0.09993035668550708, Phi_r0=0.3000363987703829, chi2=0.9509723922450627, c_p=1.8899167790600408e-13, c_e=2.1336371596413403e-14, c_Omphi=-1.443550018396846e-16, c_Omr=-8.183647361943266e-13
+bias        = m1=+1.81774, m2=-0.000444614, a=+7.09274e-06, p0=-3.84237e-05, e0=-6.19905e-08, qS=+1.11022e-15, phiS=+6.76126e-14, Phi_phi0=-6.96433e-05, Phi_r0=+3.63988e-05, chi2=+0.000972392
+[from_1pa idx21] O=0.999999999767 vs floor 0.999999999767
