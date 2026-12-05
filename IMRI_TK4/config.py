@@ -46,6 +46,11 @@ DEV_INJ = {n: 0.0 for n in DEV_SLOTS}
 PHYS = ["m1", "m2", "a", "p0", "e0", "qS", "phiS", "Phi_phi0", "Phi_r0"]
 FIT_PARAMS = PHYS + DEV_SLOTS
 
+# --- CPU seeds (tk4/seeds.py) -------------------------------------------------
+# SEED_FREE_FIT: after the at-injection phase fit, also free m1, m2, a, p0, e0 and the two phases. Needed here:
+# with the physical parameters at the injection the coefficients leave ~1 rad of phase at the end (GPU overlap ~0.5).
+SEED_FREE_FIT = True
+
 # --- arms ------------------------------------------------------------------
 # "full" climbs at T_FULL from the seed; "ladder" runs only when "full" ends below the 0PA best-fit overlap.
 T_FULL = 1.0

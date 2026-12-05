@@ -1,6 +1,6 @@
 """Check of the waveform path (response -> SuperKludgeWaveform -> TK4 deviation) before the GPU runs.
 
-At one grid point (POINT) with a short observation time (T_CHECK), through model.build_point exactly as run_lm.py uses it:
+At one grid point (POINT) with a short observation time (T_CHECK), through model.build_point exactly as run_point.py uses it:
     1. GR limit : deviation_included = 1 with all four coefficients 0 gives the same template as plain 0PA
     2. response : non-zero coefficients change the template (chi2 against the 1PA signal moves)
     3. slots    : each coefficient alone changes the template (all four slots reach the ODE)

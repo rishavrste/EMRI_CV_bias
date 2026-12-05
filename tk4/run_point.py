@@ -1,66 +1,95 @@
-"""GPU LM climbs of the 0PA + TK4 template on one grid (9 physical parameters + the 4 TK4 coefficients).
+"""The whole fit of one grid point: CPU seed, then the GPU Levenberg-Marquardt climb of the 0PA + TK4 template.
 
-Arms and rungs
---------------
-An arm is a list of observation times T (config.ARMS), its rungs: the climb runs at the first T, and each later rung
-starts from the previous rung's result.
-
-    full     one climb at T = config.T_FULL from the seed (results/seeds/, seeds.py)
-    ladder   the T ladder config.LADDER, from the seed. Runs only if "full" fails or ends below the 0PA overlap
-             (the deviation is nested at 0, so a fit below 0PA is a failed climb), or with --arm ladder.
+    1. seed   results/seeds/seed_{label}.json: the injection plus CPU phase-fitted TK4 coefficients (seeds.py).
+              Made here if it is not on disk yet; --seed-only stops after this step (no GPU needed).
+    2. full   LM climb at T = config.T_FULL from the seed.
+    3. ladder the T ladder config.LADDER, each rung starting from the previous rung's fit. Runs only if "full" fails
+              or ends below the 0PA best-fit overlap (TK4 contains 0PA at zero coefficients, so ending below it
+              means the climb got stuck), or straight away with --arm ladder.
 
 Output
-------
     each rung   -> results/{arm}/lm_T{T}_{label}.json      label = idx4
     last rung   -> results/{arm}/lm_{label}.json           (the arm's result)
 Each JSON is rewritten after every accepted step (running = true), so a walltime kill leaves the latest point.
 
-Run (GPU, from the grid folder):  python run_lm.py --points 4 [--arm ladder]
+Run (from the grid folder):
+    python run_point.py --points 4                 # seed (if needed) + LM, GPU
+    python run_point.py --points 4 --seed-only     # just the CPU seed
 """
 import argparse
+import json
 import time
 
 import numpy as np
 
 import config as C
-from . import starts as S
 from .env import check_branch, write_json
 from .lm import lm_climb
-from .model import build_grid, build_point, evaluate, point_T_dt
+from .model import build_grid, build_point, evaluate, point_dt
+from .seeds import seed_file, seed_point
 
 
-def as_dict(names, vec):
-    return dict(zip(names, map(float, vec)))
+# ------------------------------------------------------------------------------------------------------------
+# Results on disk
+# ------------------------------------------------------------------------------------------------------------
+def lm_file(arm, point):
+    """The result file of an arm at a point."""
+    return C.OUT_ROOT / arm / f"lm_{C.point_label(point)}.json"
+
+
+def best_fit(point):
+    """(arm, fit JSON) of the higher-overlap arm at a point; a fit still running counts at its latest step."""
+    fits = [(arm, json.loads(path.read_text())) for arm in C.ARMS if (path := lm_file(arm, point)).exists()]
+    return max(fits, key=lambda af: (af[1].get("final_eval") or af[1]["history"][-1])["overlap"])
+
+
+def floor_overlap(point):
+    """The overlap of the 0PA best fit (config.BASELINE_FITS): a TK4 fit below it has failed."""
+    return json.loads(C.BASELINE_FITS.read_text())[point]["final_eval"]["overlap"]
+
+
+def seed(point):
+    """The LM start in config.FIT_PARAMS order, computing the CPU seed first if it is not on disk."""
+    path = seed_file(point)
+    if not path.exists():
+        write_json(path, seed_point(point))
+    d = json.loads(path.read_text())
+    return np.array([d[n] for n in C.FIT_PARAMS])
+
+
+# ------------------------------------------------------------------------------------------------------------
+# LM climbs
+# ------------------------------------------------------------------------------------------------------------
+def as_dict(vec):
+    return dict(zip(C.FIT_PARAMS, map(float, vec)))
 
 
 def run_rung(Gd, point, theta0, arm, stem, start):
     """LM climb from theta0 at the observation time of Gd -> results/{arm}/{stem}_{label}.json.
-    start is a label for where theta0 came from (stored in the JSON)."""
-    names = C.FIT_PARAMS
-    label = C.point_label(point)
-    sig_row = C.signal_row(point)
-    P = build_point(Gd, sig_row, names)                   # signal, template, inner product, derivatives at this T
+    start says where theta0 came from (stored in the JSON)."""
+    label, sig_row = C.point_label(point), C.signal_row(point)
+    P = build_point(Gd, sig_row, C.FIT_PARAMS)            # signal, template, inner product, derivatives at this T
     tag = f"{arm} {stem} T={Gd['T']} {start} {label}"
     path = C.OUT_ROOT / arm / f"{stem}_{label}.json"
     t0 = time.time()
 
     first = evaluate(P, theta0)
     print(f"[START {tag}] O={first['overlap']:.12f} chi2={first['chi2']:.6e} rho_s={first['rho_s']:.6f}", flush=True)
-    out = dict(grid=C.GRID, signal="1PA", template=C.TEMPLATE, arm=arm, stem=stem, start=start, point=point,
+    out = dict(grid=C.GRID, signal="1PA", template="0PA + TK4", arm=arm, stem=stem, start=start, point=point,
                a_inj=float(sig_row[C.COL["a"]]), e0_inj=float(sig_row[C.COL["e0"]]), params=C.FIT_PARAMS,
                chi2_spin=float(sig_row[C.COL["chi2"]]), gen=str(C.GEN), drop_dc=C.DROP_DC,
                tdi="2nd generation, AE", setup=C.SETUP, dt=Gd["dt"], T=Gd["T"],
                theta_inj={n: C.injected_value(sig_row, n) for n in C.FIT_PARAMS},
-               theta_start=as_dict(names, theta0), start_eval=first)
+               theta_start=as_dict(theta0), start_eval=first)
 
-    def checkpoint(cur, sigma, history):                  # called by lm_climb after every accepted step
-        write_json(path, dict(out, theta_current=as_dict(names, cur), sigma_current=as_dict(names, sigma),
+    def checkpoint(cur, sigma, history):                  # lm_climb calls this after every accepted step
+        write_json(path, dict(out, theta_current=as_dict(cur), sigma_current=as_dict(sigma),
                               history=history, running=True, seconds=time.time() - t0))
 
     theta, sigma, info, history = lm_climb(P, theta0, tag, on_iter=checkpoint)
 
     final = evaluate(P, theta)
-    out.update(theta_final=as_dict(names, theta), final_eval=final, sigma_final=as_dict(names, sigma), info=info,
+    out.update(theta_final=as_dict(theta), final_eval=final, sigma_final=as_dict(sigma), info=info,
                history=history, running=False, seconds=time.time() - t0)
     write_json(path, out)
     print(f"[DONE {tag}] O {first['overlap']:.12f} -> {final['overlap']:.12f}  chi2 {first['chi2']:.6e} -> "
@@ -75,14 +104,14 @@ def run_rung(Gd, point, theta0, arm, stem, start):
 def climb_arm(xp, use_gpu, point, arm):
     """All rungs of an arm from the seed, each later rung from the previous rung's fit."""
     rungs = C.ARMS[arm]
-    dt = point_T_dt(C.signal_row(point))[1]
-    theta, start = S.seed(point), "seed"
+    dt = point_dt(C.signal_row(point))
+    theta, start = seed(point), "seed"
     for k, T in enumerate(rungs):
-        Gd = build_grid(xp, use_gpu, T, dt)                   # response and inner product for observation time T
+        Gd = build_grid(xp, use_gpu, T, dt)                   # response, inner product and SEF for this T
         stem = "lm" if k == len(rungs) - 1 else f"lm_T{T:g}"  # only the last rung is the arm's result lm_idx{p}.json
         out = run_rung(Gd, point, theta, arm, stem, start)
         del Gd
-        if xp.__name__ == "cupy":                             # release the device memory of this T's grid
+        if xp.__name__ == "cupy":                             # free this T's device memory before the next rung
             xp.get_default_memory_pool().free_all_blocks()
         theta = np.array([out["theta_final"][n] for n in C.FIT_PARAMS])
         start = f"T{T:g}_final"
@@ -94,15 +123,16 @@ def climb(xp, use_gpu, point, arm):
     if arm == "ladder":
         climb_arm(xp, use_gpu, point, "ladder")
         return
-    floor = S.floor_overlap(point)                  # overlap of the 0PA best fit: a TK4 fit must beat it
+    floor = floor_overlap(point)
     try:
         ov = climb_arm(xp, use_gpu, point, "full")["final_eval"]["overlap"]
     except Exception as exc:                        # noqa: BLE001  fall through to the ladder
         print(f"[FAIL full {C.point_label(point)}] {type(exc).__name__}: {exc}", flush=True)
         ov = -1.0
+    worked = ov >= floor
     print(f"[full {C.point_label(point)}] O={ov:.12f} vs 0PA floor {floor:.12f}: "
-          f"{'worked' if ov >= floor else 'did not work, running the ladder'}", flush=True)
-    if ov < floor:
+          f"{'worked' if worked else 'did not work, running the ladder'}", flush=True)
+    if not worked:
         climb_arm(xp, use_gpu, point, "ladder")
 
 
@@ -111,8 +141,13 @@ def main():
     ap.add_argument("--points", nargs="+", choices=C.POINTS, required=True)
     ap.add_argument("--arm", choices=("auto", "ladder"), default="auto",
                     help="auto: full, then the ladder if full ends below 0PA; ladder: the ladder only")
+    ap.add_argument("--seed-only", action="store_true", help="make the CPU seeds and stop (no GPU)")
     args = ap.parse_args()
     check_branch()
+    if args.seed_only:
+        for point in args.points:
+            seed(point)
+        return
     xp, use_gpu = C.ovl.load_backend()
     for point in args.points:
         try:

@@ -8,15 +8,14 @@ the step.  -> results/fisher_at_best/fisher_{label}.json
 Run (GPU, from the grid folder):  python fisher_at_best.py --points 0 1 2
 """
 import argparse
-import json
 
 import numpy as np
 
 import config as C
 from .env import check_branch, write_json
 from .lm import fisher_and_gradient
-from .model import build_grid, build_point, evaluate, point_T_dt
-from .starts import lm_file
+from .model import build_grid, build_point, evaluate, point_dt
+from .run_point import best_fit
 
 PHASES = ("Phi_phi0", "Phi_r0")
 FISHER_DIR = C.OUT_ROOT / "fisher_at_best"
@@ -25,16 +24,6 @@ FISHER_DIR = C.OUT_ROOT / "fisher_at_best"
 def wrap_phase(x):
     """x mapped into (-pi, pi]."""
     return float(np.pi - np.mod(np.pi - x, 2.0 * np.pi))
-
-
-def fit_overlap(fit):
-    return (fit.get("final_eval") or fit["history"][-1])["overlap"]
-
-
-def load_best_fit(point):
-    """(arm, fit JSON) with the highest overlap among the arms that have a final-rung file."""
-    fits = [(arm, json.loads(p.read_text())) for arm in C.ARMS if (p := lm_file(arm, point)).exists()]
-    return max(fits, key=lambda af: fit_overlap(af[1]))
 
 
 def bias_vector(point, theta):
@@ -50,7 +39,7 @@ def fisher_at(P, theta, deltas):
 
 
 def run(Gd, point):
-    arm, fit = load_best_fit(point)
+    arm, fit = best_fit(point)
     theta = np.array([(fit.get("theta_final") or fit["theta_current"])[n] for n in C.FIT_PARAMS])
     P = build_point(Gd, C.signal_row(point), C.FIT_PARAMS)
     ev = evaluate(P, theta)
@@ -70,7 +59,7 @@ def main():
     args = ap.parse_args()
     check_branch()
     xp, use_gpu = C.ovl.load_backend()
-    Gd = build_grid(xp, use_gpu, C.T_FULL, point_T_dt(C.signal_row(args.points[0]))[1])
+    Gd = build_grid(xp, use_gpu, C.T_FULL, point_dt(C.signal_row(args.points[0])))
     for point in args.points:
         try:
             run(Gd, point)

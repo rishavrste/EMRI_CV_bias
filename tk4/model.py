@@ -19,9 +19,9 @@ from config import ARGS14, COL, DER_ORDER, DEV_SLOTS, GEN, NDELTA, ovl
 # ------------------------------------------------------------------------------------------------------------
 # One observation time
 # ------------------------------------------------------------------------------------------------------------
-def point_T_dt(sig_row):
-    """Stored observation time [yr] and cadence [s] of a point."""
-    return float(sig_row[COL["T"]]), float(sig_row[COL["dt"]])
+def point_dt(sig_row):
+    """The cadence [s] of a point's stored waveform."""
+    return float(sig_row[COL["dt"]])
 
 
 def build_sef(T, dt, use_gpu):
@@ -82,14 +82,11 @@ def waveform_AE(Gd, p14, args):
 
 def step_grids(names, vec):
     """Absolute SEF step grids, {name: trial steps}. SEF's own search is relative to the parameter value, which
-    fails near zero (an a = 0 point gets ~3e-9 spin steps). So C.ZERO_STEPS is used where |value| < C.NEAR_ZERO[name],
-    and C.ALWAYS_ABSOLUTE for the parameters listed there."""
-    near = {n: C.ZERO_STEPS for n, v in zip(names, vec)
-            if n in C.NEAR_ZERO and abs(float(v)) < C.NEAR_ZERO[n]}
-    return {**near, **{n: C.ALWAYS_ABSOLUTE[n] for n in names if n in C.ALWAYS_ABSOLUTE}}
+    fails near zero (an a = 0 point gets ~3e-9 spin steps), so C.ZERO_STEPS is used where |value| < C.NEAR_ZERO[name]."""
+    return {n: C.ZERO_STEPS for n, v in zip(names, vec) if n in C.NEAR_ZERO and abs(float(v)) < C.NEAR_ZERO[n]}
 
 
-def build_point(Gd, sig_row, names, fixed=None):
+def build_point(Gd, sig_row, names):
     """The model functions at one grid point, as a dict P:
 
         names     the fitted parameters (the order of every vector below)
@@ -100,11 +97,10 @@ def build_point(Gd, sig_row, names, fixed=None):
         derivs    (vec, deltas) -> SEF derivatives d_i h and the steps used
         inner     the inner product
 
-    Waveform parameters not in names stay at the injection. A deviation coefficient not in names stays at its value
-    in fixed, else at C.DEV_INJ. chi2 (secondary spin) is the injected value in signal and template alike.
+    Waveform parameters not in names stay at the injection, deviation coefficients not in names at C.DEV_INJ (zero).
+    chi2 (secondary spin) is the injected value in signal and template alike.
     """
     base = {n: float(sig_row[COL[n]]) for n in ARGS14}      # the 14 injected waveform parameters
-    held = dict(fixed or {})
     chi2 = float(sig_row[COL["chi2"]])
     # signal: SIGNAL_FLAGS = 1PA on, deviation off; computed once per point and T
     s = waveform_AE(Gd, base, add_args(chi2, C.SIGNAL_FLAGS, None))
@@ -115,7 +111,7 @@ def build_point(Gd, sig_row, names, fixed=None):
         v = dict(zip(names, map(float, vec)))
         p = dict(base)
         p.update({n: x for n, x in v.items() if n in ARGS14})
-        return p, {n: v.get(n, held.get(n, C.DEV_INJ[n])) for n in DEV_SLOTS}
+        return p, {n: v.get(n, C.DEV_INJ[n]) for n in DEV_SLOTS}
 
     def make_h(vec):
         """Template [A, E] at vec: TEMPLATE_FLAGS (0PA), deviation on with vec's coefficients."""
@@ -133,14 +129,13 @@ def build_point(Gd, sig_row, names, fixed=None):
         except Exception:                                   # noqa: BLE001  failed waveform
             return 1e30
 
-    def derivs(vec, deltas, delta_range=None):
+    def derivs(vec, deltas):
         """d_i h at vec from SEF, as a list of [A, E] arrays (one per name), and the steps SEF used.
 
-        deltas = None: SEF searches for stable steps (Ndelta trial steps per parameter, from step_grids, or from
-        delta_range where it names a parameter). deltas = a previous result: those steps are reused, no search.
+        deltas = None: SEF searches for stable steps (Ndelta trial steps per parameter, absolute ones from step_grids
+        near zero). deltas = a previous result: those steps are reused, no search.
         The deviation coefficients are add_param_args entries, which SEF differentiates by name."""
-        if deltas is None:
-            delta_range = {**step_grids(names, vec), **(delta_range or {})} or None
+        delta_range = (step_grids(names, vec) or None) if deltas is None else None
         p, dev = split(vec)
         wp = {("xI0" if n == "x0" else n): x for n, x in p.items()}       # SEF's name for x0
         f1, fp, f2 = C.TEMPLATE_FLAGS

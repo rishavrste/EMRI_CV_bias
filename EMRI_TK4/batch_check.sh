@@ -8,12 +8,11 @@
 # Exits non-zero on any failure, so LM jobs submitted with -W depend=afterok:<this job> do not start.
 #   qsub -N emri_tk4_check -o logs/pbs_check.out -e logs/pbs_check.err batch_check.sh
 module load singularity
-D=/home/svu/e1583490/EMRI_CV_bias/EMRI_TK4
 
 singularity exec --nv -e \
 /app1/common/singularity-img/hopper/cuda/cuda_12.4.1-cudnn-devel-u22.04.sif \
 bash -lc "
     source /home/svu/e1583490/bias_inference_emri/.venv/bin/activate
-    cd $D
+    cd $PBS_O_WORKDIR
     python -u check_model.py > logs/check_model.log 2>&1
 "

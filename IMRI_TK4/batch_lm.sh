@@ -4,19 +4,18 @@
 #PBS -l select=1:ngpus=1:mem=128gb
 #PBS -k oed
 
-# LM of the 0PA + TK4 template (run_lm.py) at the IMRI points in $POINTS ("0:1:2", one after another): the "full" climb
-# at T_FULL, then the T ladder if that ends below the 0PA overlap. Needs results/seeds/ (make_seeds.py, CPU).
-# Each point logs to logs/lm_idx{p}.log. Submit from this folder with:
-#   qsub -N imri_tk4_a -v POINTS=0:1:2:3:4 -o logs/pbs_lm_a.out -e logs/pbs_lm_a.err batch_lm.sh
+# The fit of each IMRI point in $POINTS ("0:1:2", one after another) with run_point.py: the CPU seed if it is not on
+# disk yet, then the GPU LM ("full" at T_FULL, the T ladder if that ends below the 0PA overlap).
+# Each point logs to logs/lm_idx{p}.log. Submit from this folder:
+#   qsub -N imri_tk4_a -W depend=afterok:<check job> -v POINTS=0:1:2:3:4 -o logs/pbs_lm_a.out -e logs/pbs_lm_a.err batch_lm.sh
 module load singularity
-D=/home/svu/e1583490/EMRI_CV_bias/IMRI_TK4
 
 singularity exec --nv -e \
 /app1/common/singularity-img/hopper/cuda/cuda_12.4.1-cudnn-devel-u22.04.sif \
 bash -lc "
     source /home/svu/e1583490/bias_inference_emri/.venv/bin/activate
-    cd $D
+    cd $PBS_O_WORKDIR
     for p in \$(echo $POINTS | tr ':' ' '); do
-        python -u run_lm.py --points \$p > logs/lm_idx\$p.log 2>&1
+        python -u run_point.py --points \$p > logs/lm_idx\$p.log 2>&1
     done
 "

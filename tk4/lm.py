@@ -90,27 +90,24 @@ def lm_step(P, cur, G, g, c0, lam):
     return None, c0, lam
 
 
-def lm_climb(P, theta0, tag, on_iter=None, max_iters=None, rel_tol=None):
+def lm_climb(P, theta0, tag, on_iter=None):
     """The LM climb from theta0.
 
     P         model.build_point dict (names, s, make_h, residual, chi2r, derivs, inner)
     on_iter   on_iter(cur, sigma, history), called after every accepted step, so the caller can checkpoint
-    max_iters, rel_tol   default C.LM_MAX_ITERS, C.REL_TOL
 
     Each iteration: derivatives at the current point -> G, g -> one damped step. It stops when
         the overlap passes C.OVERLAP_TARGET    ("overlap_target")
         no lam lowers chi2                     ("lambda_exhausted")
-        the relative decrease is below rel_tol ("rel_tol")
-        max_iters is reached                   ("max_iters")
+        the relative decrease is below C.REL_TOL ("rel_tol")
+        C.LM_MAX_ITERS is reached               ("max_iters")
     Returns the final theta, sigma, info and the per-iteration history."""
-    max_iters = C.LM_MAX_ITERS if max_iters is None else max_iters
-    rel_tol = C.REL_TOL if rel_tol is None else rel_tol
     inner, s = P["inner"], P["s"]
     cur = project_physical(P["names"], theta0)
     lam, deltas, sigma = C.LAMBDA0, None, np.full(len(P["names"]), np.nan)
     history, n_accept, stop = [], 0, "max_iters"
 
-    for it in range(max_iters):
+    for it in range(C.LM_MAX_ITERS):
         # 1. Derivatives, template and residual at the current point. SEF's step search is redone every
         #    C.RECOMPUTE_DELTAS_EVERY iterations; in between, the steps it found are reused.
         if it % C.RECOMPUTE_DELTAS_EVERY == 0:
@@ -143,7 +140,7 @@ def lm_climb(P, theta0, tag, on_iter=None, max_iters=None, rel_tol=None):
         cur, n_accept = nxt, n_accept + 1
         if on_iter is not None:
             on_iter(cur, sigma, history)
-        if rel < rel_tol:
+        if rel < C.REL_TOL:
             stop = "rel_tol"
             break
 

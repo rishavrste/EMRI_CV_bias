@@ -7,11 +7,15 @@ Per point:
     2. phase fit  at the injection (physical parameters held there), from the rate-fit coefficients: least squares of
                   [Phi_phi, Phi_r]_1PA - [Phi_phi, Phi_r]_TK4 at N_T times up to T_FRACTION of the signal's span,
                   integrating SuperKludgeFlux with the TK4 override (the same flux the GPU waveform uses)
-    -> results/seeds/seed_{label}.json  {9 physical (injected), c_p, c_e, c_Om, K, diagnostics}; points that already
-       have one are skipped, so several processes can work on different points at once.
-Run (CPU, from the grid folder):  python make_seeds.py [--points 0 1 ...] > logs/make_seeds.log
+    3. free fit   only if config.SEED_FREE_FIT: the same phase fit from step 2's result, with m1, m2, a, p0, e0,
+                  Phi_phi0 and Phi_r0 free as well (FREE_PHYS). At the injection the coefficients alone leave
+                  ~0.2 rad rms (~1 rad at the end) for the IMRIs, a GPU overlap near 0.5; letting the physical
+                  parameters move brings that to ~5e-4 rad. The sky angles stay at the injection.
+    -> results/seeds/seed_{label}.json  {9 physical, c_p, c_e, c_Om, K, diagnostics}
+
+run_point.py calls seed_point() for a point whose seed is not on disk yet, before its LM. Seeds only, on a CPU:
+    python run_point.py --points 0 1 ... --seed-only
 """
-import argparse
 import time
 
 import numpy as np
@@ -26,6 +30,9 @@ T_FRACTION = 0.99            # stop comparing a little before the signal plunges
 MAX_NFEV = 60                # residual evaluations allowed, times (number of coefficients + 1)
 FAIL = 1e3                   # residual of a trial that plunges before the last comparison time (acts as a wall)
 COEFF_STEP = 1e-4            # finite-difference step of the coefficients (least_squares diff_step)
+# free fit: the physical parameters that move, and their finite-difference steps (relative to the value)
+FREE_PHYS = ("m1", "m2", "a", "p0", "e0", "Phi_phi0", "Phi_r0")
+STEP = dict(m1=1e-8, m2=1e-7, a=1e-6, p0=1e-7, e0=1e-6, Phi_phi0=1e-5, Phi_r0=1e-5)
 
 
 def seed_file(point):
@@ -65,15 +72,19 @@ class Phases:
         out = self.traj(*self.m, *sig, **self.kw, upsample=True, new_t=np.linspace(0.0, t_end, N_TRACK))
         return out[1], out[2]
 
-    def residual(self, c):
-        """Phases of the signal minus the 0PA + TK4 template (1PA off) at self.t; FAIL if it plunges too early."""
+    def residual(self, c, theta=None):
+        """Phases of the signal minus the 0PA + TK4 template (1PA off) at self.t; FAIL if it plunges too early.
+        theta: {name: value} for some of FREE_PHYS (the free fit); the others stay at the injection."""
         self.n_eval += 1
+        th = dict(self.inj, **(theta or {}))
+        m = (th["m1"], th["m2"], th["a"], th["p0"], th["e0"], 1.0)
+        kw = dict(self.kw, Phi_phi0=th["Phi_phi0"], Phi_r0=th["Phi_r0"])
         try:
             args = self.args(0, c)
-            t_end = self.traj(*self.m, *args, **self.kw)[0][-1]
+            t_end = self.traj(*m, *args, **kw)[0][-1]
             if t_end < self.t[-1] * (1 - 1e-9):
                 return np.full(self.sig.size, FAIL)
-            out = self.traj(*self.m, *args, **self.kw, upsample=True, new_t=self.t)
+            out = self.traj(*m, *args, **kw, upsample=True, new_t=self.t)
         except Exception:                                       # noqa: BLE001  an invalid trial point
             return np.full(self.sig.size, FAIL)
         return self.sig - np.concatenate([out[4], out[6]])
@@ -125,21 +136,32 @@ def seed_point(point):
     row = C.signal_row(point)
     seed = {n: float(row[C.COL[n]]) for n in C.PHYS}
     seed.update(dict(zip(C.DEV_SLOTS, map(float, sol.x))))
-    seed["diagnostics"] = dict(rate_fit=list(map(float, c_rate)), rate_remainder=list(map(float, rel)), start=start,
-                               final=final, nfev=int(sol.nfev), status=sol.message)
+    diag = dict(rate_fit=list(map(float, c_rate)), rate_remainder=list(map(float, rel)), start=start,
+                final=final, nfev=int(sol.nfev), status=sol.message)
+    if C.SEED_FREE_FIT:
+        seed, diag["free"] = free_phase_fit(ph, seed)
+    seed["diagnostics"] = diag
     return seed
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--points", nargs="+", default=list(C.POINTS), choices=C.POINTS)
-    args = ap.parse_args()
-    from .env import check_branch, write_json
-    check_branch()
-    for point in args.points:
-        path = seed_file(point)
-        if path.exists():
-            continue
-        seed = seed_point(point)
-        write_json(path, seed)
-        print(f"  seed {C.point_label(point)}: " + ", ".join(f"{n}={seed[n]:.6g}" for n in C.DEV_SLOTS), flush=True)
+def free_phase_fit(ph, seed):
+    """Step 3: the phase fit with FREE_PHYS and the coefficients all free, from the at-injection seed."""
+    n = len(FREE_PHYS)
+    x0 = np.array([seed[k] for k in FREE_PHYS] + [seed[k] for k in C.DEV_SLOTS])
+    steps = np.array([STEP[k] for k in FREE_PHYS] + [COEFF_STEP] * len(C.DEV_SLOTS))
+
+    def res(x):
+        return ph.residual(x[n:], dict(zip(FREE_PHYS, x[:n])))
+
+    t0 = time.time()
+    start = phase_summary(res(x0))
+    # x_scale="jac" puts masses, spin, phases and coefficients on a comparable footing
+    sol = least_squares(res, x0, method="trf", x_scale="jac", diff_step=steps,
+                        max_nfev=MAX_NFEV * (x0.size + 1), xtol=1e-12, ftol=1e-12, gtol=1e-12)
+    final = phase_summary(sol.fun)
+    out = dict(seed, **dict(zip(FREE_PHYS, map(float, sol.x[:n]))), **dict(zip(C.DEV_SLOTS, map(float, sol.x[n:]))))
+    shift = {k: out[k] - ph.inj[k] for k in FREE_PHYS}
+    print(f"    free fit rms dPhi_phi {start['rms_phi']:.4g} -> {final['rms_phi']:.4g}, rms dPhi_r "
+          f"{start['rms_r']:.4g} -> {final['rms_r']:.4g}, nfev {sol.nfev}, {time.time() - t0:.0f} s; shift "
+          + ", ".join(f"{k}={v:+.4g}" for k, v in shift.items()), flush=True)
+    return out, dict(start=start, final=final, nfev=int(sol.nfev), status=sol.message, shift=shift)
